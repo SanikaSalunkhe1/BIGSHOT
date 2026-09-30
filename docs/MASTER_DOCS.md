@@ -1,8 +1,273 @@
-# Technitude Big Shot - Master Planning & Documentation
+# Technitude Big Shot - Complete Master Planning & Guidelines
 
 ---
 
-<!-- SECTION: 01-SOURCE-ANALYSIS.md -->
+<!-- SECTION: AGENTS.md -->
+
+# Repository instructions for implementation agents
+
+## Mission
+
+Implement Technitude Big Shot in MERN with JavaScript, using this planning pack and the Digital Apocalypse poster. This file governs a future application repository when copied there; it does not mean application source already exists.
+
+## Required reading
+
+Read README and `docs/03-DECISIONS.md` first. For every feature read the corresponding PRD, game/API/database/UI/testing documents. Treat approved rule records as authoritative; preserve explicit user changes and update dependent docs. Distinguish source facts from proposals. Never invent event logistics or quietly replace six players/five rounds.
+
+## Engineering rules
+
+- JavaScript ES modules; use JSDoc where contracts are complex. No unrequested TypeScript migration.
+- Server decides phase, time, correctness, lives and ranking.
+- Use guarded transaction services, unique indexes and idempotency for mutations.
+- REST owns writes; sockets carry authorized versioned updates. Do not build a second scoring engine in socket handlers.
+- Sanitize projections by allowlist. Never send keys/future questions/private contact/credentials to public or player clients.
+- Keep identity from authentication, not client participant IDs. Room code alone never authorizes a seat.
+- Persist state before acknowledging; reconcile uncertain submissions through receipts/snapshots.
+- Keep audit history for voids/restarts and immutable question versions.
+- Use same-origin credential handling, validated payloads, explicit event ownership and CSRF protection.
+- Preserve unrelated user work; avoid destructive database cleanup, history rewriting or unrequested deployment.
+
+## UI rules
+
+Use semantic design tokens, Rajdhani/Inter/mono roles or approved fallbacks, exact spacing scale and accessible native controls. Poster art belongs primarily on landing; all gameplay text sits on opaque panels. No flashing/glitch/particle wallpaper, neon body copy, custom cursor or auto-playing audio. Build hover/focus/selected/disabled/loading/error states alongside default. Respect reduced motion, keyboard and narrow screens.
+
+## Workflow
+
+1. Inspect existing repository and current instructions before edits.
+2. Identify requirement IDs and unresolved choices for the requested feature.
+3. Implement smallest complete feature slice with real contract integration.
+4. Run meaningful targeted tests, including race/security checks where behavior warrants.
+5. Review affected UI states and mobile layout where applicable.
+6. Report changes, verification and remaining blockers accurately.
+
+Do not claim tests or screenshots exist if they were not run. Do not mark organizer proposals approved. Do not install dependencies or new services without considering existing project choices. No personal skill is installed by these project documents.
+
+## Definition of done
+
+Feature acceptance criteria pass; correct authorization/idempotency/error/recovery behavior exists; matching tests and documentation reflect actual behavior; no unexplained scoring or design divergence. Consult `docs/22-HANDOFF-CHECKLIST.md` before release.
+
+
+---
+
+<!-- SECTION: README.md -->
+
+# Technitude · Big Shot — MERN project blueprint
+
+**Theme:** Digital Apocalypse · **Language:** JavaScript · **Status:** implementation plan, not a built application · **Prepared:** 30 September 2026
+
+Build an organizer-controlled, real-time six-player quiz for Technitude. Use the supplied Digital Apocalypse poster as the visual reference, with a restrained dark interface suitable for long sessions. The Big Shot role transfers lives by identifying another participant who answered incorrectly. Completed games feed a shared event leaderboard.
+
+## Start here
+
+1. Read [source analysis](docs/01-SOURCE-ANALYSIS.md) and [PRD](docs/02-PRD.md).
+2. Freeze proposed rules in [decisions](docs/03-DECISIONS.md), particularly fixed-role fairness and timing.
+3. Read [game engine](docs/04-GAME-RULES.md), [architecture](docs/05-ARCHITECTURE.md), [database](docs/06-DATABASE.md), and [API](docs/07-API.md).
+4. Build from [design system](docs/10-DESIGN-SYSTEM.md), [components](docs/11-COMPONENTS.md), and [screens](docs/12-SCREENS.md).
+5. Follow [implementation plan](docs/17-IMPLEMENTATION-PLAN.md) and [testing](docs/16-TESTING.md).
+6. Give an implementation assistant [AGENTS.md](AGENTS.md), [SKILL.md](SKILL.md), and the relevant feature document. SKILL.md is a portable project instruction document supplied with this plan; no personal skill installation is claimed.
+
+## Deliverable boundary
+
+This pack specifies requirements, proposed engineering decisions, interface details, and acceptance criteria. It does not include production source code, installed dependencies, a deployed website, a working database, or a visual prototype. CSS and JSON snippets are specification examples. Targets require validation on the built system. Unconfirmed organizer choices remain visibly marked; no invented date, venue, prize, sponsor, contact, or event rule is treated as fact.
+
+## Document map
+
+| File | Purpose |
+| --- | --- |
+| [01 Source analysis](docs/01-SOURCE-ANALYSIS.md) | Poster observations, PDF facts, provenance |
+| [02 PRD](docs/02-PRD.md) | Personas, scope, requirement IDs, acceptance |
+| [03 Decisions](docs/03-DECISIONS.md) | Proposed defaults, alternatives, organizer approvals |
+| [04 Game rules](docs/04-GAME-RULES.md) | State machine, time, scoring, atomic transitions |
+| [05 Architecture](docs/05-ARCHITECTURE.md) | MERN services, responsibilities, request flow |
+| [06 Database](docs/06-DATABASE.md) | Collections, fields, indexes, consistency |
+| [07 API](docs/07-API.md) | REST contract, authorization, schemas, errors |
+| [08 Realtime](docs/08-REALTIME.md) | Socket events, snapshots, reconnection |
+| [09 Security](docs/09-SECURITY.md) | Authentication, anti-cheat, privacy, audit |
+| [10 Design system](docs/10-DESIGN-SYSTEM.md) | Theme, colors, type, layout, CSS tokens |
+| [11 Components](docs/11-COMPONENTS.md) | Dimensions, hover, focus, selected and error states |
+| [12 Screens](docs/12-SCREENS.md) | Every route and state, desktop/mobile composition |
+| [13 Motion and accessibility](docs/13-MOTION-ACCESSIBILITY.md) | Motion limits, keyboard, screen readers, comfort |
+| [14 Content and assets](docs/14-CONTENT-ASSETS.md) | Copy, branding, poster usage, font and image pipeline |
+| [15 Frontend](docs/15-FRONTEND.md) | React boundaries, state, forms, routing |
+| [16 Testing](docs/16-TESTING.md) | Functional, concurrency, security, visual test matrix |
+| [17 Implementation](docs/17-IMPLEMENTATION-PLAN.md) | Ordered milestones, backlog, completion gates |
+| [18 Operations](docs/18-OPERATIONS.md) | Local setup, deployment, backup, event runbook |
+| [19 Traceability](docs/19-TRACEABILITY.md) | Workflow requirements mapped to documents/tests |
+| [20 Risk register](docs/20-RISKS.md) | Fairness, leaks, outages, design and delivery risks |
+| [21 Sources](docs/21-SOURCES.md) | Official technical references and source boundaries |
+| [22 Handoff](docs/22-HANDOFF-CHECKLIST.md) | Release checklist and implementation prompts |
+| [23 Document validation](docs/23-DOCUMENT-VALIDATION.md) | Checks performed on this pack and remaining verification |
+| [SKILLS](SKILLS.md) | Task-specific workflows and team competencies |
+| [AGENTS](AGENTS.md) | Coding-agent repository instructions |
+| [SKILL](SKILL.md) | Project workflow entry point |
+
+## Recommended development sequence
+
+Ship a tested server game engine before decorating the UI. Build one complete six-player game, then operator recovery, then finish the poster-inspired public experience. Keep the role, timing, scoring and privacy rules consistent across the database, API, frontend and operations.
+
+## Naming
+
+Use **Technitude** for the event (PDF spelling), **Big Shot** for the game, and **Digital Apocalypse** for the creative theme (poster text). The uploaded image filename `Techinitude.png` is not authority for a different event spelling. Confirm the official event wordmark before launch.
+
+
+---
+
+<!-- SECTION: SKILL.md -->
+
+---
+name: technitude-big-shot-project
+description: Implement or review the Technitude Big Shot MERN JavaScript project using its game rules, poster-inspired UI specifications, API contracts, and recovery tests. Use for project-specific frontend, backend, realtime, design, and QA tasks.
+---
+
+# Technitude Big Shot project workflow
+
+This is a portable project-level instruction file requested as part of the Markdown planning pack. Use it with the adjacent documents in a coding workspace. It is not an installed personal ChatGPT skill and makes no tool-access or deployment claims.
+
+## Read the relevant specification
+
+- Begin with [README](README.md), [AGENTS](AGENTS.md), and [decisions](docs/03-DECISIONS.md).
+- For scope and acceptance read [PRD](docs/02-PRD.md) and [traceability](docs/19-TRACEABILITY.md).
+- For backend read [game rules](docs/04-GAME-RULES.md), [architecture](docs/05-ARCHITECTURE.md), [database](docs/06-DATABASE.md), [API](docs/07-API.md), [realtime](docs/08-REALTIME.md), and [security](docs/09-SECURITY.md).
+- For UI read [source analysis](docs/01-SOURCE-ANALYSIS.md), [design system](docs/10-DESIGN-SYSTEM.md), [components](docs/11-COMPONENTS.md), [screens](docs/12-SCREENS.md), [accessibility](docs/13-MOTION-ACCESSIBILITY.md), [assets](docs/14-CONTENT-ASSETS.md), and [frontend](docs/15-FRONTEND.md).
+- For verification and release read [tests](docs/16-TESTING.md), [roadmap](docs/17-IMPLEMENTATION-PLAN.md), [operations](docs/18-OPERATIONS.md), [risks](docs/20-RISKS.md), [sources](docs/21-SOURCES.md) and [handoff](docs/22-HANDOFF-CHECKLIST.md).
+
+## Execute
+
+Translate the requested feature into requirement IDs. Check approved rules before choosing behavior. Implement JavaScript MERN boundaries with server-owned scoring and time. Reuse design tokens and accessible components. Verify relevant normal, error, duplicate-command and recovery paths. Document deviations and ask for an organizer decision only when an unresolved choice changes real competition behavior.
+
+## Preserve invariants
+
+Keep six players, five rounds, five starting lives, fixed-role default, no miss penalty, nonnegative lives and conserved total 30. Keep answer keys hidden until settlement. Keep one valid scored attempt per event under the proposed policy. Use a transaction-capable database, persisted deadlines, versioned snapshots and audited correction paths. Never let decorative theme effects interfere with reading or timely input.
+
+## Return evidence
+
+Summarize implemented behavior, tests actually run, relevant screenshots if captured, and remaining organizer/release decisions. Do not claim production readiness from this plan alone.
+
+
+---
+
+<!-- SECTION: SKILLS.md -->
+
+# Project skills and work guides
+
+These are project documentation workflows and team competency guidelines. They are not automatically installed tools or claims that a skill has been activated. The root SKILL.md is the portable entry point.
+
+| Skill / competency | Read first | Expected output |
+| --- | --- | --- |
+| Product and game analysis | PRD, decisions, game rules | Approved requirement/rule delta with acceptance tests |
+| MERN backend | Architecture, database, API, security | Validated transactional services and endpoints |
+| Realtime synchronization | Game rules, realtime | Role-safe snapshots, version reconciliation and reconnect handling |
+| React UI implementation | Frontend, screens, components | Responsive real-data screens covering all states |
+| Poster-based design | Source analysis, tokens, motion/assets | Recognizable theme with readable low-motion UI |
+| Integrity testing | Testing, database | Race/retry/ledger test evidence |
+| Accessibility review | Components, accessibility, screens | Keyboard/screen-reader/zoom findings and fixes |
+| Event operations | Operations, risks, handoff | Rehearsal record, backup restore and host runbook |
+
+## Workflow files
+
+- [Backend implementation guide](skills/BACKEND-WORKFLOW.md)
+- [Frontend and design guide](skills/FRONTEND-WORKFLOW.md)
+- [QA and event-readiness guide](skills/QA-WORKFLOW.md)
+
+## Team allocation
+
+If working alone, complete one vertical slice before expanding features. If several people work together, agree shared contracts first and assign clear feature ownership. Code review must examine hidden correctness leaks and scoring races as carefully as UI appearance. No delegation or external communication is automatically authorized by this document.
+
+
+---
+
+<!-- SECTION: skills/BACKEND-WORKFLOW.md -->
+
+# Backend implementation workflow
+
+## Inputs
+
+Read game rules, database, API, realtime and security under `../docs/`. Identify source requirement and decision IDs. Obtain approved rules for scored use; use clearly synthetic fixtures for development.
+
+## Procedure
+
+1. Define shared payload validators and enums; reject unknown writable fields.
+2. Implement pure correctness, eligibility, life-delta and rank calculations with deterministic fixtures.
+3. Create schema/index migration and replica-set integration environment.
+4. Implement auth and event/seat authorization before exposing commands.
+5. Implement command receipts and session aggregate guards; use one transaction for each domain transition plus ledger/outbox.
+6. Implement deadline closing, no-target settlement, guess expiry and completion.
+7. Build positive-allowlist projections for public, player, Big Shot and host.
+8. Add durable outbox dispatcher, snapshot reads and startup pause/recovery.
+9. Add operator controls with reason, confirmation contract, expectedVersion and audit.
+10. Test duplicate/concurrent/late commands and cross-room access before frontend integration.
+
+## Review questions
+
+Can two requests transfer two lives? Can a close race accept a late answer? Can a participant submit as someone else? Can a frontend payload expose the answer key? Can a crash create half a leaderboard group? Can an old round command mutate a replacement attempt? If any answer is yes or unknown, the feature is not ready.
+
+## Output
+
+Working service changes, passing relevant tests, endpoint/schema changes documented, and known limitations. Never substitute hand-edited scores for a ledger reconciliation.
+
+
+---
+
+<!-- SECTION: skills/FRONTEND-WORKFLOW.md -->
+
+# Frontend and theme implementation workflow
+
+## Inputs
+
+Read source analysis, design system, components, screens, motion/accessibility and frontend architecture. Inspect the original poster. Use the provided tokens rather than guessing a generic cyberpunk theme.
+
+## Procedure
+
+1. Build semantic tokens, type scale, reset, focus styles and responsive shells.
+2. Implement Button, Field, AnswerOption, TargetPlayerCard, Timer, LifeCount, Banner, Dialog and Table with every defined state.
+3. Build the player vertical slice first: join → lobby → question → guess/wait → round result → session result.
+4. Bind to authorized server snapshots; use only local draft selection and display clock on client.
+5. Add offline/unknown-submission/paused/revoked/cancelled states without fake success.
+6. Build host screens and projector with role-aware routes.
+7. Add landing artwork and tasteful branding after functional readability is stable.
+8. Review 320–1440 px layouts, long content, keyboard focus, text zoom and reduced motion.
+9. Compare screenshots against token/component specifications; correct contrast, spacing and clipping.
+
+## Do not
+
+Do not imitate lightning with flashes, texture answer text, use green paragraphs, animate target positions, auto-submit selected radio controls, reveal correctness before settlement, or display mock leaderboard rows as real results.
+
+## Output
+
+Accessible responsive screens, clear integration contracts, visual evidence actually captured, and a list of missing official assets/content. Do not label a design complete if only its idle desktop state exists.
+
+
+---
+
+<!-- SECTION: skills/QA-WORKFLOW.md -->
+
+# QA and event-readiness workflow
+
+## Inputs
+
+Read testing, traceability, operations, risks and handoff documents. Use synthetic test identities and an isolated rehearsal event.
+
+## Procedure
+
+1. Verify rule version and application commit; identify critical game invariants.
+2. Run pure-rule tests and database concurrency tests on a replica set.
+3. Use six independent browser contexts and an organizer context for the complete game.
+4. Exercise correct/missed/expired guesses, timeouts, zero lives and exact ties.
+5. Interrupt network and process at controlled points; verify receipts, state restoration and ledger totals.
+6. Test credential revocation, cross-room access, public serializers and CSV escaping.
+7. Review all core UI states on phones, keyboard, screen reader, zoom and projector.
+8. Run actual-network load rehearsal; record latency and reconnect evidence.
+9. Restore backup into separate environment and reconcile valid result counts.
+10. Produce release evidence with pass/fail, defects, owners and accepted limitations.
+
+## Output format
+
+For each failed test record test ID, environment, steps, expected/actual, evidence, severity and reproducibility. Distinguish an untested condition from a passed test. Block scored release for integrity, answer leakage, unrecoverable state or inaccessible core actions. Do not delete real participant data to make tests pass.
+
+
+---
+
+<!-- SECTION: docs/01-SOURCE-ANALYSIS.md -->
 
 # Source analysis and design translation
 
@@ -57,7 +322,7 @@ The PDF includes recommendations and choices rather than a fully frozen rulebook
 
 ---
 
-<!-- SECTION: 02-PRD.md -->
+<!-- SECTION: docs/02-PRD.md -->
 
 # Product requirements document
 
@@ -134,7 +399,7 @@ All critical requirements above have passing automated or signed manual evidence
 
 ---
 
-<!-- SECTION: 03-DECISIONS.md -->
+<!-- SECTION: docs/03-DECISIONS.md -->
 
 # Decision register and proposed rulebook
 
@@ -182,7 +447,7 @@ Counts are fixed in MVP. Timers, published labels, event identity and host assig
 
 ---
 
-<!-- SECTION: 04-GAME-RULES.md -->
+<!-- SECTION: docs/04-GAME-RULES.md -->
 
 # Authoritative game engine
 
@@ -282,7 +547,7 @@ Example: A(7,3,92000), B(6,5,70000), C(6,5,70000), D(6,4,40000) have ranks 1,2,2
 
 ---
 
-<!-- SECTION: 05-ARCHITECTURE.md -->
+<!-- SECTION: docs/05-ARCHITECTURE.md -->
 
 # MERN JavaScript architecture
 
@@ -377,7 +642,7 @@ Start with one backend instance and test actual load. If adding instances, use a
 
 ---
 
-<!-- SECTION: 06-DATABASE.md -->
+<!-- SECTION: docs/06-DATABASE.md -->
 
 # Database model and integrity
 
@@ -458,7 +723,7 @@ Proposed retention: remove optional contact data within 30 days after the event,
 
 ---
 
-<!-- SECTION: 07-API.md -->
+<!-- SECTION: docs/07-API.md -->
 
 # REST API contract
 
@@ -558,7 +823,7 @@ UTF-8, header: `Rank,Participant Code,Display Name,Final Lives,Correct Answers,T
 
 ---
 
-<!-- SECTION: 08-REALTIME.md -->
+<!-- SECTION: docs/08-REALTIME.md -->
 
 # Realtime synchronization contract
 
@@ -631,7 +896,7 @@ Deliver versions 8, 10, 9; UI ends at 10. Revoke a host cookie during an active 
 
 ---
 
-<!-- SECTION: 09-SECURITY.md -->
+<!-- SECTION: docs/09-SECURITY.md -->
 
 # Authentication, privacy and fair play
 
@@ -689,7 +954,7 @@ Attempt role and ID swapping on every endpoint; inspect socket payloads and buil
 
 ---
 
-<!-- SECTION: 10-DESIGN-SYSTEM.md -->
+<!-- SECTION: docs/10-DESIGN-SYSTEM.md -->
 
 # UI design system — Digital Apocalypse, quiet edition
 
@@ -856,7 +1121,7 @@ Still test every real hover/error/tinted/overlay combination after implementatio
 
 ---
 
-<!-- SECTION: 11-COMPONENTS.md -->
+<!-- SECTION: docs/11-COMPONENTS.md -->
 
 # Component specifications and interaction states
 
@@ -951,7 +1216,7 @@ Round progress uses “Question 2 of 5” plus five small segments; active segme
 
 ---
 
-<!-- SECTION: 12-SCREENS.md -->
+<!-- SECTION: docs/12-SCREENS.md -->
 
 # Screen-by-screen UI specification
 
@@ -1054,7 +1319,7 @@ Review all screens using 80-character names, duplicate names with distinct codes
 
 ---
 
-<!-- SECTION: 13-MOTION-ACCESSIBILITY.md -->
+<!-- SECTION: docs/13-MOTION-ACCESSIBILITY.md -->
 
 # Motion, accessibility and visual comfort
 
@@ -1103,7 +1368,7 @@ Keyboard-only join→play→result; VoiceOver on Safari; NVDA on a supported des
 
 ---
 
-<!-- SECTION: 14-CONTENT-ASSETS.md -->
+<!-- SECTION: docs/14-CONTENT-ASSETS.md -->
 
 # Content and asset specification
 
@@ -1164,7 +1429,7 @@ Organizer owns official rules, questions/keys, event facts, identity and awards.
 
 ---
 
-<!-- SECTION: 15-FRONTEND.md -->
+<!-- SECTION: docs/15-FRONTEND.md -->
 
 # React frontend implementation contract
 
@@ -1226,7 +1491,7 @@ Every screen in the screen specification is reachable under the correct role, al
 
 ---
 
-<!-- SECTION: 16-TESTING.md -->
+<!-- SECTION: docs/16-TESTING.md -->
 
 # Testing and acceptance plan
 
@@ -1306,7 +1571,7 @@ All P0 integrity/security cases pass; manual six-device game passes; backups res
 
 ---
 
-<!-- SECTION: 17-IMPLEMENTATION-PLAN.md -->
+<!-- SECTION: docs/17-IMPLEMENTATION-PLAN.md -->
 
 # Implementation roadmap and backlog
 
@@ -1373,7 +1638,7 @@ Each rule change identifies affected PRD IDs, data migrations, API fields, UI co
 
 ---
 
-<!-- SECTION: 18-OPERATIONS.md -->
+<!-- SECTION: docs/18-OPERATIONS.md -->
 
 # Setup, deployment and event-day operations
 
@@ -1456,7 +1721,7 @@ Stop new scored sessions, finish or explicitly cancel active ones, verify ledger
 
 ---
 
-<!-- SECTION: 19-TRACEABILITY.md -->
+<!-- SECTION: docs/19-TRACEABILITY.md -->
 
 # Source-to-implementation traceability
 
@@ -1500,7 +1765,7 @@ Event date/venue/contacts/prizes, official logo assets, organizer acceptance of 
 
 ---
 
-<!-- SECTION: 20-RISKS.md -->
+<!-- SECTION: docs/20-RISKS.md -->
 
 # Risk register
 
@@ -1529,7 +1794,7 @@ Green: rules signed, engine/recovery/security tests pass, content approved, full
 
 ---
 
-<!-- SECTION: 21-SOURCES.md -->
+<!-- SECTION: docs/21-SOURCES.md -->
 
 # Source register
 
@@ -1558,7 +1823,7 @@ Architecture, timings, tokens, fonts, budgets, endpoint names, retention periods
 
 ---
 
-<!-- SECTION: 22-HANDOFF-CHECKLIST.md -->
+<!-- SECTION: docs/22-HANDOFF-CHECKLIST.md -->
 
 # Developer handoff and release checklist
 
@@ -1617,7 +1882,7 @@ Requirements and proposed design are documented. Organizer choices are not yet s
 
 ---
 
-<!-- SECTION: 23-DOCUMENT-VALIDATION.md -->
+<!-- SECTION: docs/23-DOCUMENT-VALIDATION.md -->
 
 # Documentation validation record
 
