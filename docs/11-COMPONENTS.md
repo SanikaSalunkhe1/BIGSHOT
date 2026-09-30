@@ -2,6 +2,8 @@
 
 ## Global component contract
 
+All component specifications assume a Tailwind implementation while preserving the existing visual/interaction requirements. The documentation describes WHAT the component looks/behaves like, and Tailwind describes HOW it is implemented.
+
 Every interactive component implements default, hover (fine pointer only), focus-visible, pressed, disabled and relevant loading/error/selected states. Keyboard behavior and accessible name are required. Hover never supplies exclusive information. Motion follows [motion policy](13-MOTION-ACCESSIBILITY.md). Use native HTML elements before custom widgets. All dimensions below are CSS pixels; rem equivalents preferred in implementation.
 
 ## Buttons

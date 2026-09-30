@@ -46,7 +46,7 @@ big-shot/
       app/                 # router, providers, boundaries
       features/            # auth, join, lobby, game, leaderboard, admin
       components/          # accessible shared UI
-      styles/              # tokens, global CSS, feature modules
+      styles/              # global CSS, Tailwind configuration
       lib/                 # HTTP, socket, clock, formatting
     server/src/
       config/
@@ -84,6 +84,6 @@ Start with one backend instance and test actual load. If adding instances, use a
 - Database truth over in-memory game objects: process restarts must be recoverable.
 - REST commands plus push updates: simpler retry/debug contract.
 - Sessions carry frozen question/rule versions: content edits cannot mutate active games.
-- Native CSS tokens and CSS modules: precise visual control without requiring a large styling framework.
+- React + Vite + JavaScript + Tailwind CSS + semantic CSS variables/global.css: React -> Tailwind component/layout styling -> global.css semantic tokens + base/global behavior. Tailwind handles composition while global.css is the canonical source of truth for design tokens.
 - Same-origin deployment: simplifies credentialed HTTP/socket access and cookie policy.
 - No offline answer queue that claims acceptance: late requests still obey server deadlines.

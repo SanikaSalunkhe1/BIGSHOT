@@ -1,0 +1,89 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@600&family=Rajdhani:wght@600;700&display=swap');
+
+@import "tailwindcss";
+
+@theme {
+  --color-canvas: var(--bg-canvas);
+  --color-panel: var(--bg-panel);
+  --color-raised: var(--bg-raised);
+  --color-hover: var(--bg-hover);
+  --color-selected: var(--bg-selected);
+
+  --color-primary: var(--text-primary);
+  --color-secondary: var(--text-secondary);
+  --color-muted: var(--text-muted);
+
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-pressed: var(--accent-pressed);
+  --color-on-accent: var(--text-on-accent);
+  --color-accent-line: var(--accent-line);
+
+  --color-border-subtle: var(--border-subtle);
+  --color-border-control: var(--border-control);
+
+  --color-focus: var(--focus);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-info: var(--info);
+
+  --font-display: Rajdhani, Inter, ui-sans-serif, sans-serif;
+  --font-body: Inter, ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  :root {
+    --bg-canvas: #0B100E;
+    --bg-panel: #121A16;
+    --bg-raised: #19231D;
+    --bg-hover: #223027;
+    --bg-selected: #223E2A;
+    --text-primary: #E7EEE8;
+    --text-secondary: #B3C0B7;
+    --text-muted: #8D9F92;
+    --accent: #8DDF7A;
+    --accent-hover: #A4E995;
+    --accent-pressed: #75CA62;
+    --text-on-accent: #0B160D;
+    --accent-line: #3D7B49;
+    --border-subtle: #2C3A30;
+    --border-control: #667D6C;
+    --focus: #BCF4AB;
+    --success: #8DDF7A;
+    --warning: #E5C779;
+    --danger: #F29C9C;
+    --info: #9BCADD;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    margin: 0;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button, input, select, textarea {
+    font-family: inherit;
+    color: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

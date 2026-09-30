@@ -2,7 +2,7 @@
 
 ## Technology
 
-React + Vite, JavaScript ES modules, React Router for navigation, a server-query cache such as TanStack Query for HTTP data, Socket.IO client for notifications, schema-based forms using the same contracts as the backend, CSS variables + CSS modules for styling. These supporting libraries are proposed selections; pin compatible releases during implementation. Native React state is sufficient for local gameplay drafts. Do not introduce Redux merely to copy every server field.
+React + Vite, JavaScript ES modules, React Router for navigation, a server-query cache such as TanStack Query for HTTP data, Socket.IO client for notifications, schema-based forms using the same contracts as the backend, Tailwind CSS + semantic CSS variables/global.css for styling. These supporting libraries are proposed selections; pin compatible releases during implementation. Native React state is sufficient for local gameplay drafts. Do not introduce Redux merely to copy every server field.
 
 ## State ownership
 
@@ -45,7 +45,7 @@ Direct deep links must hydrate auth and snapshot before rendering sensitive UI. 
 
 ## CSS and asset organization
 
-`tokens.css` contains semantic values; `global.css` contains reset/type/focus; feature modules contain layouts; components own bounded variant styles. Avoid inline dynamic styles except bounded computed progress values. Use `data-state`/`aria-*` selectors for clear state variants. No runtime random positions/glitch effects. Source poster is never bundled into quiz/admin chunks.
+Tailwind CSS is used for component and layout styling. `global.css` is the canonical source for global foundations and semantic tokens. React components use Tailwind utility classes mapping to these semantic CSS variables. Use `className="bg-[var(--bg-panel)] text-[var(--text-primary)]"` (or equivalent mapped theme) instead of arbitrary hex colors. Avoid inline dynamic styles except bounded computed progress values. Use `data-state`/`aria-*` selectors for clear state variants. No runtime random positions/glitch effects. Source poster is never bundled into quiz/admin chunks.
 
 ## Proposed npm scripts to implement
 

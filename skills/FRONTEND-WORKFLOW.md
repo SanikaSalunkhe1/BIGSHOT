@@ -6,8 +6,15 @@ Read source analysis, design system, components, screens, motion/accessibility a
 
 ## Procedure
 
-1. Build semantic tokens, type scale, reset, focus styles and responsive shells.
-2. Implement Button, Field, AnswerOption, TargetPlayerCard, Timer, LifeCount, Banner, Dialog and Table with every defined state.
+1. Establish global.css
+2. Establish semantic design tokens
+3. Configure Tailwind to consume the tokens
+4. Build shared UI primitives using Tailwind
+5. Build feature screens using shared primitives
+6. Validate responsive states
+7. Validate accessibility states
+8. Validate reduced motion
+9. Validate visual consistency against docs/10 and docs/11
 3. Build the player vertical slice first: join → lobby → question → guess/wait → round result → session result.
 4. Bind to authorized server snapshots; use only local draft selection and display clock on client.
 5. Add offline/unknown-submission/paused/revoked/cancelled states without fake success.

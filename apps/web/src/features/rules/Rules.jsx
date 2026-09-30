@@ -1,0 +1,1 @@
+export default function Rules() { return <div className="p-8 max-w-[760px] mx-auto prose prose-invert"><h1 className="font-display text-4xl font-bold">How Big Shot works</h1><p>Demo Rules...</p></div>; }

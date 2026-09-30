@@ -218,8 +218,15 @@ Read source analysis, design system, components, screens, motion/accessibility a
 
 ## Procedure
 
-1. Build semantic tokens, type scale, reset, focus styles and responsive shells.
-2. Implement Button, Field, AnswerOption, TargetPlayerCard, Timer, LifeCount, Banner, Dialog and Table with every defined state.
+1. Establish global.css
+2. Establish semantic design tokens
+3. Configure Tailwind to consume the tokens
+4. Build shared UI primitives using Tailwind
+5. Build feature screens using shared primitives
+6. Validate responsive states
+7. Validate accessibility states
+8. Validate reduced motion
+9. Validate visual consistency against docs/10 and docs/11
 3. Build the player vertical slice first: join → lobby → question → guess/wait → round result → session result.
 4. Bind to authorized server snapshots; use only local draft selection and display clock on client.
 5. Add offline/unknown-submission/paused/revoked/cancelled states without fake success.
@@ -597,7 +604,7 @@ big-shot/
       app/                 # router, providers, boundaries
       features/            # auth, join, lobby, game, leaderboard, admin
       components/          # accessible shared UI
-      styles/              # tokens, global CSS, feature modules
+      styles/              # global CSS, Tailwind configuration
       lib/                 # HTTP, socket, clock, formatting
     server/src/
       config/
@@ -635,7 +642,7 @@ Start with one backend instance and test actual load. If adding instances, use a
 - Database truth over in-memory game objects: process restarts must be recoverable.
 - REST commands plus push updates: simpler retry/debug contract.
 - Sessions carry frozen question/rule versions: content edits cannot mutate active games.
-- Native CSS tokens and CSS modules: precise visual control without requiring a large styling framework.
+- React + Vite + JavaScript + Tailwind CSS + semantic CSS variables/global.css: React -> Tailwind component/layout styling -> global.css semantic tokens + base/global behavior. Tailwind handles composition while global.css is the canonical source of truth for design tokens.
 - Same-origin deployment: simplifies credentialed HTTP/socket access and cookie policy.
 - No offline answer queue that claims acceptance: late requests still obey server deadlines.
 
@@ -1062,6 +1069,19 @@ Layer tokens: base 0, raised 10, sticky header 20, dropdown 30, overlay 40, dial
 
 Support 200% text zoom and 400% browser zoom/reflow. No fixed card height for variable question content. Use `min-height: 100svh`/`100dvh` thoughtfully; allow scroll when keyboards or zoom reduce available space. Bottom action bar uses `padding-bottom: max(16px, env(safe-area-inset-bottom))` and content reserve so it covers nothing.
 
+
+## Tailwind integration
+
+- Semantic CSS variables in `src/styles/global.css` remain the canonical source of truth.
+- Tailwind utilities consume those variables.
+- Responsive breakpoints follow the documented specification.
+- Spacing follows the existing 4px rhythm.
+- Typography remains based on the documented font roles.
+- Tailwind arbitrary values must not replace semantic tokens.
+- Component styling should preferably be expressed through Tailwind utilities.
+- `global.css` handles document-level styling.
+- No duplicate design tokens are introduced into Tailwind config unless they reference the same canonical CSS variables.
+
 ## 7. CSS foundation example
 
 ```css
@@ -1126,6 +1146,8 @@ Still test every real hover/error/tinted/overlay combination after implementatio
 # Component specifications and interaction states
 
 ## Global component contract
+
+All component specifications assume a Tailwind implementation while preserving the existing visual/interaction requirements. The documentation describes WHAT the component looks/behaves like, and Tailwind describes HOW it is implemented.
 
 Every interactive component implements default, hover (fine pointer only), focus-visible, pressed, disabled and relevant loading/error/selected states. Keyboard behavior and accessible name are required. Hover never supplies exclusive information. Motion follows [motion policy](13-MOTION-ACCESSIBILITY.md). Use native HTML elements before custom widgets. All dimensions below are CSS pixels; rem equivalents preferred in implementation.
 
@@ -1435,7 +1457,7 @@ Organizer owns official rules, questions/keys, event facts, identity and awards.
 
 ## Technology
 
-React + Vite, JavaScript ES modules, React Router for navigation, a server-query cache such as TanStack Query for HTTP data, Socket.IO client for notifications, schema-based forms using the same contracts as the backend, CSS variables + CSS modules for styling. These supporting libraries are proposed selections; pin compatible releases during implementation. Native React state is sufficient for local gameplay drafts. Do not introduce Redux merely to copy every server field.
+React + Vite, JavaScript ES modules, React Router for navigation, a server-query cache such as TanStack Query for HTTP data, Socket.IO client for notifications, schema-based forms using the same contracts as the backend, Tailwind CSS + semantic CSS variables/global.css for styling. These supporting libraries are proposed selections; pin compatible releases during implementation. Native React state is sufficient for local gameplay drafts. Do not introduce Redux merely to copy every server field.
 
 ## State ownership
 
@@ -1478,7 +1500,7 @@ Direct deep links must hydrate auth and snapshot before rendering sensitive UI. 
 
 ## CSS and asset organization
 
-`tokens.css` contains semantic values; `global.css` contains reset/type/focus; feature modules contain layouts; components own bounded variant styles. Avoid inline dynamic styles except bounded computed progress values. Use `data-state`/`aria-*` selectors for clear state variants. No runtime random positions/glitch effects. Source poster is never bundled into quiz/admin chunks.
+Tailwind CSS is used for component and layout styling. `global.css` is the canonical source for global foundations and semantic tokens. React components use Tailwind utility classes mapping to these semantic CSS variables. Use `className="bg-[var(--bg-panel)] text-[var(--text-primary)]"` (or equivalent mapped theme) instead of arbitrary hex colors. Avoid inline dynamic styles except bounded computed progress values. Use `data-state`/`aria-*` selectors for clear state variants. No runtime random positions/glitch effects. Source poster is never bundled into quiz/admin chunks.
 
 ## Proposed npm scripts to implement
 

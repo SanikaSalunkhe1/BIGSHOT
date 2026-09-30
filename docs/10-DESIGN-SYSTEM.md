@@ -104,6 +104,19 @@ Layer tokens: base 0, raised 10, sticky header 20, dropdown 30, overlay 40, dial
 
 Support 200% text zoom and 400% browser zoom/reflow. No fixed card height for variable question content. Use `min-height: 100svh`/`100dvh` thoughtfully; allow scroll when keyboards or zoom reduce available space. Bottom action bar uses `padding-bottom: max(16px, env(safe-area-inset-bottom))` and content reserve so it covers nothing.
 
+
+## Tailwind integration
+
+- Semantic CSS variables in `src/styles/global.css` remain the canonical source of truth.
+- Tailwind utilities consume those variables.
+- Responsive breakpoints follow the documented specification.
+- Spacing follows the existing 4px rhythm.
+- Typography remains based on the documented font roles.
+- Tailwind arbitrary values must not replace semantic tokens.
+- Component styling should preferably be expressed through Tailwind utilities.
+- `global.css` handles document-level styling.
+- No duplicate design tokens are introduced into Tailwind config unless they reference the same canonical CSS variables.
+
 ## 7. CSS foundation example
 
 ```css
