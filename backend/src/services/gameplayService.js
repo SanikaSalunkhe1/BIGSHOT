@@ -24,7 +24,8 @@ import {
   determineEligibleTargets,
   hasIncorrectEligibleTarget,
   calculateSettlement,
-  applyLifeDeltas
+  applyLifeDeltas,
+  assertGameInvariants
 } from '../game/engine.js';
 import { AppError } from '../errors/AppError.js';
 import { hashPayload } from '../utils/crypto.js';
@@ -70,7 +71,7 @@ export class GameplayService {
         throw AppError.roundSuperseded('Round attempt has been superseded or closed');
       }
 
-      if (serverReceivedAt > session.deadlineAt) {
+      if (serverReceivedAt >= session.deadlineAt) {
         throw AppError.deadlineExpired('Answer received after deadline expired');
       }
 
@@ -150,7 +151,13 @@ export class GameplayService {
       }).save({ session: mongoSession });
 
       // 10. Check if all 6 answers received
-      if (session.submittedCount >= GAME_RULES.TOTAL_PLAYERS) {
+      const actualCount = await Response.countDocuments({
+        sessionId: session._id,
+        roundAttemptId: attempt._id
+      }).session(mongoSession);
+
+      if (actualCount >= GAME_RULES.TOTAL_PLAYERS || session.submittedCount >= GAME_RULES.TOTAL_PLAYERS) {
+        session.submittedCount = GAME_RULES.TOTAL_PLAYERS;
         await GameplayService.resolveAnswerPhaseClosureInternal(session, attempt, mongoSession);
       } else {
         await session.save({ session: mongoSession });
@@ -322,6 +329,7 @@ export class GameplayService {
     targetParticipantId,
     commandId,
     actorId,
+    expectedVersion,
     proxyReason = null
   }) {
     const requestHash = hashPayload({ sessionId, roundAttemptId, targetParticipantId });
@@ -341,6 +349,13 @@ export class GameplayService {
       const session = await GameSession.findById(sessionId).session(mongoSession);
       if (!session) {
         throw AppError.notFound('Session not found');
+      }
+
+      if (expectedVersion !== undefined && session.stateVersion !== expectedVersion) {
+        throw AppError.staleState('Session version mismatch', {
+          currentVersion: session.stateVersion,
+          expectedVersion
+        });
       }
 
       if (session.phase !== PHASES.BIG_SHOT_GUESS) {
@@ -381,6 +396,9 @@ export class GameplayService {
       // Apply lives
       session.seats = applyLifeDeltas(session.seats, settlement.lifeDeltas);
       session.markModified('seats');
+
+      // Assert game invariants
+      assertGameInvariants({ seats: session.seats });
 
       // Insert Guess
       await new Guess({
@@ -511,6 +529,20 @@ export class GameplayService {
    * Advances the game to the next question round (Host command).
    */
   static async advanceToNextRound({ sessionId, expectedVersion, actorId = 'HOST', commandId }) {
+    const actorIdStr = String(actorId);
+
+    if (commandId) {
+      const requestHash = hashPayload({ sessionId, action: 'NEXT_ROUND', expectedVersion });
+      const existingReceipt = await CommandReceipt.findOne({ actorId: actorIdStr, commandId });
+      if (existingReceipt) {
+        if (existingReceipt.requestHash === requestHash) {
+          return existingReceipt.result;
+        } else {
+          throw AppError.idempotencyMismatch();
+        }
+      }
+    }
+
     return await withTransaction(async (mongoSession) => {
       const session = await GameSession.findById(sessionId).session(mongoSession);
       if (!session) {
@@ -572,6 +604,20 @@ export class GameplayService {
 
       await session.save({ session: mongoSession });
 
+      const resultPayload = { session, attempt };
+
+      if (commandId) {
+        const requestHash = hashPayload({ sessionId, action: 'NEXT_ROUND', expectedVersion });
+        await new CommandReceipt({
+          actorId: actorIdStr,
+          commandId,
+          action: 'NEXT_ROUND',
+          requestHash,
+          result: resultPayload,
+          expiresAt: new Date(Date.now() + 48 * 60 * 60 * 1000)
+        }).save({ session: mongoSession });
+      }
+
       await Outbox.create([{
         aggregateId: String(session._id),
         stateVersion: session.stateVersion,
@@ -586,7 +632,7 @@ export class GameplayService {
       await AuditEvent.create([{
         eventId: session.eventId,
         sessionId: session._id,
-        actorId: String(actorId),
+        actorId: actorIdStr,
         action: 'NEXT_ROUND_OPENED',
         commandId,
         beforeVersion: expectedVersion,
@@ -597,7 +643,7 @@ export class GameplayService {
 
       logger.info('Advanced to next round', { sessionId: session._id, round: nextRoundNumber });
 
-      return { session, attempt };
+      return resultPayload;
     });
   }
 
@@ -605,6 +651,10 @@ export class GameplayService {
    * Completes session and generates atomic Result documents.
    */
   static async completeSessionInternal(session, mongoSession) {
+    if (session.phase === PHASES.COMPLETED || session.phase === PHASES.CANCELLED) {
+      return;
+    }
+
     const validAttempts = await RoundAttempt.find({
       sessionId: session._id,
       status: { $ne: ROUND_ATTEMPT_STATUS.SUPERSEDED }

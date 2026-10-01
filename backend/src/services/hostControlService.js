@@ -8,7 +8,8 @@ import {
   Event,
   Outbox,
   AuditEvent,
-  QuestionVersion
+  QuestionVersion,
+  CommandReceipt
 } from '../models/index.js';
 import {
   PHASES,
@@ -19,19 +20,35 @@ import {
 import {
   calculateRemainingDuration,
   calculateResumedDeadline,
-  recomputeLivesFromLedger
+  recomputeLivesFromLedger,
+  assertGameInvariants
 } from '../game/engine.js';
 import { AppError } from '../errors/AppError.js';
 import { GameplayService } from './gameplayService.js';
 import { SessionService } from './sessionService.js';
 import { withTransaction } from '../config/db.js';
 import { logger } from '../utils/logger.js';
+import { hashPayload } from '../utils/crypto.js';
 
 export class HostControlService {
   /**
    * Pauses an active session.
    */
   static async pauseSession({ sessionId, expectedVersion, reason, actorId = 'HOST', commandId }) {
+    const actorIdStr = String(actorId);
+
+    if (commandId) {
+      const requestHash = hashPayload({ sessionId, action: 'PAUSE_SESSION', reason });
+      const existingReceipt = await CommandReceipt.findOne({ actorId: actorIdStr, commandId });
+      if (existingReceipt) {
+        if (existingReceipt.requestHash === requestHash) {
+          return existingReceipt.result;
+        } else {
+          throw AppError.idempotencyMismatch();
+        }
+      }
+    }
+
     return await withTransaction(async (mongoSession) => {
       const session = await GameSession.findById(sessionId).session(mongoSession);
       if (!session) {
@@ -77,6 +94,18 @@ export class HostControlService {
       session.stateVersion += 1;
       await session.save({ session: mongoSession });
 
+      if (commandId) {
+        const requestHash = hashPayload({ sessionId, action: 'PAUSE_SESSION', reason });
+        await new CommandReceipt({
+          actorId: actorIdStr,
+          commandId,
+          action: 'PAUSE_SESSION',
+          requestHash,
+          result: session,
+          expiresAt: new Date(Date.now() + 48 * 60 * 60 * 1000)
+        }).save({ session: mongoSession });
+      }
+
       await Outbox.create([{
         aggregateId: String(session._id),
         stateVersion: session.stateVersion,
@@ -87,7 +116,7 @@ export class HostControlService {
       await AuditEvent.create([{
         eventId: session.eventId,
         sessionId: session._id,
-        actorId: String(actorId),
+        actorId: actorIdStr,
         action: 'SESSION_PAUSED',
         reason,
         commandId,
@@ -105,6 +134,20 @@ export class HostControlService {
    * Resumes a paused session.
    */
   static async resumeSession({ sessionId, expectedVersion, reason, actorId = 'HOST', commandId }) {
+    const actorIdStr = String(actorId);
+
+    if (commandId) {
+      const requestHash = hashPayload({ sessionId, action: 'RESUME_SESSION', reason });
+      const existingReceipt = await CommandReceipt.findOne({ actorId: actorIdStr, commandId });
+      if (existingReceipt) {
+        if (existingReceipt.requestHash === requestHash) {
+          return existingReceipt.result;
+        } else {
+          throw AppError.idempotencyMismatch();
+        }
+      }
+    }
+
     return await withTransaction(async (mongoSession) => {
       const session = await GameSession.findById(sessionId).session(mongoSession);
       if (!session) {
@@ -142,6 +185,18 @@ export class HostControlService {
       session.stateVersion += 1;
       await session.save({ session: mongoSession });
 
+      if (commandId) {
+        const requestHash = hashPayload({ sessionId, action: 'RESUME_SESSION', reason });
+        await new CommandReceipt({
+          actorId: actorIdStr,
+          commandId,
+          action: 'RESUME_SESSION',
+          requestHash,
+          result: session,
+          expiresAt: new Date(Date.now() + 48 * 60 * 60 * 1000)
+        }).save({ session: mongoSession });
+      }
+
       await Outbox.create([{
         aggregateId: String(session._id),
         stateVersion: session.stateVersion,
@@ -155,7 +210,7 @@ export class HostControlService {
       await AuditEvent.create([{
         eventId: session.eventId,
         sessionId: session._id,
-        actorId: String(actorId),
+        actorId: actorIdStr,
         action: 'SESSION_RESUMED',
         reason,
         commandId,
@@ -244,6 +299,9 @@ export class HostControlService {
 
       session.seats = recomputeLivesFromLedger(initialSeats, validSettlements);
       session.markModified('seats');
+
+      // Assert game invariants after recomputing lives
+      assertGameInvariants({ seats: session.seats });
 
       // 3. Find reserve question
       const usedReserveIds = new Set(session.questionSnapshot.usedReserveIds || []);

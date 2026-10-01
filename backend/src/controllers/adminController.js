@@ -8,6 +8,7 @@ import {
   AwardResolution,
   Event
 } from '../models/index.js';
+import { PHASES } from '../config/constants.js';
 import { ParticipantService } from '../services/participantService.js';
 import { SessionService } from '../services/sessionService.js';
 import { HostControlService } from '../services/hostControlService.js';
@@ -349,8 +350,18 @@ export class AdminController {
   static async getSessionResults(req, res, next) {
     try {
       const { id } = req.params;
-      const results = await Result.find({ sessionId: id })
-        .populate('participantId', 'participantCode displayName college');
+      const session = await GameSession.findById(id);
+      if (!session) {
+        throw AppError.notFound('Session not found');
+      }
+
+      if (session.phase !== PHASES.COMPLETED) {
+        throw AppError.phaseConflict('Final results are available only after session completion');
+      }
+
+      const results = await Result.find({ sessionId: id, valid: true })
+        .populate('participantId', 'participantCode displayName college')
+        .sort({ finalLives: -1, correctCount: -1, totalTimeMs: 1 });
 
       res.json({
         data: results,
