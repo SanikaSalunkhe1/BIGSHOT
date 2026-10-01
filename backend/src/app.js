@@ -5,6 +5,7 @@ import cookieParser from 'cookie-parser';
 import { config } from './config/env.js';
 import { apiRouter } from './routes/index.js';
 import { healthRoutes } from './routes/healthRoutes.js';
+import { HealthController } from './controllers/healthController.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { generalApiLimiter } from './middleware/rateLimiter.js';
 import { AppError } from './errors/AppError.js';
@@ -37,6 +38,7 @@ export function createApp() {
 
   // Health checks
   app.use('/health', healthRoutes);
+  app.get('/ready', HealthController.getReady);
 
   // API v1
   app.use('/api/v1', apiRouter);

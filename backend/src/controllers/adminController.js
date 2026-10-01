@@ -60,6 +60,19 @@ export class AdminController {
     }
   }
 
+  static async getParticipantById(req, res, next) {
+    try {
+      const { id } = req.params;
+      const participant = await ParticipantService.getParticipantById(id);
+      res.json({
+        data: participant,
+        meta: { serverNow: Date.now() }
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
   static async updateParticipant(req, res, next) {
     try {
       const { id } = req.params;
@@ -73,7 +86,36 @@ export class AdminController {
     }
   }
 
+  static async deleteParticipant(req, res, next) {
+    try {
+      const { id } = req.params;
+      const result = await ParticipantService.deleteParticipant(id);
+      res.json({
+        data: result,
+        meta: { serverNow: Date.now() }
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
   // Sessions
+  static async getSessionById(req, res, next) {
+    try {
+      const { id } = req.params;
+      const session = await GameSession.findById(id);
+      if (!session) {
+        throw AppError.notFound('Session not found');
+      }
+      res.json({
+        data: session,
+        meta: { serverNow: Date.now() }
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
   static async listSessions(req, res, next) {
     try {
       const { phase, eventId, limit = 50 } = req.query;
@@ -320,14 +362,25 @@ export class AdminController {
   }
 
   // Questions
-  static async listQuestionSets(req, res, next) {
+  static async listQuestions(req, res, next) {
     try {
-      const sets = await QuestionSet.find({ eventId: req.user.eventId })
-        .populate('fiveQuestionVersionIds')
-        .populate('reserveQuestionVersionIds');
-
+      const { status, limit, cursor } = req.query;
+      const questions = await QuestionService.listQuestions({ status, limit, cursor });
       res.json({
-        data: sets,
+        data: questions,
+        meta: { serverNow: Date.now() }
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  static async getQuestionById(req, res, next) {
+    try {
+      const { id } = req.params;
+      const question = await QuestionService.getQuestionById(id);
+      res.json({
+        data: question,
         meta: { serverNow: Date.now() }
       });
     } catch (err) {
@@ -351,6 +404,63 @@ export class AdminController {
     }
   }
 
+  static async updateQuestion(req, res, next) {
+    try {
+      const { id } = req.params;
+      const question = await QuestionService.updateQuestion(id, req.body);
+      res.json({
+        data: question,
+        meta: { serverNow: Date.now() }
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  static async deleteQuestion(req, res, next) {
+    try {
+      const { id } = req.params;
+      const result = await QuestionService.deleteQuestion(id);
+      res.json({
+        data: result,
+        meta: { serverNow: Date.now() }
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  // Question Sets
+  static async listQuestionSets(req, res, next) {
+    try {
+      const { eventId, limit } = req.query;
+      const sets = await QuestionService.listQuestionSets({
+        eventId: eventId || req.user.eventId,
+        limit
+      });
+
+      res.json({
+        data: sets,
+        meta: { serverNow: Date.now() }
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  static async getQuestionSetById(req, res, next) {
+    try {
+      const { id } = req.params;
+      const set = await QuestionService.getQuestionSetById(id);
+      res.json({
+        data: set,
+        meta: { serverNow: Date.now() }
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
   static async createQuestionSet(req, res, next) {
     try {
       const set = await QuestionService.createQuestionSet({
@@ -360,6 +470,32 @@ export class AdminController {
 
       res.status(201).json({
         data: set,
+        meta: { serverNow: Date.now() }
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  static async updateQuestionSet(req, res, next) {
+    try {
+      const { id } = req.params;
+      const set = await QuestionService.updateQuestionSet(id, req.body);
+      res.json({
+        data: set,
+        meta: { serverNow: Date.now() }
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  static async deleteQuestionSet(req, res, next) {
+    try {
+      const { id } = req.params;
+      const result = await QuestionService.deleteQuestionSet(id);
+      res.json({
+        data: result,
         meta: { serverNow: Date.now() }
       });
     } catch (err) {

@@ -75,6 +75,17 @@ export class ParticipantService {
   }
 
   /**
+   * Retrieves participant by ID.
+   */
+  static async getParticipantById(id) {
+    const participant = await Participant.findById(id);
+    if (!participant) {
+      throw AppError.notFound('Participant not found');
+    }
+    return participant;
+  }
+
+  /**
    * Updates participant details (admin action).
    */
   static async updateParticipant(id, { name, displayName, college }) {
@@ -89,5 +100,27 @@ export class ParticipantService {
 
     await participant.save();
     return participant;
+  }
+
+  /**
+   * Deletes a participant if they have no active session or completed scored sessions.
+   */
+  static async deleteParticipant(id) {
+    const participant = await Participant.findById(id);
+    if (!participant) {
+      throw AppError.notFound('Participant not found');
+    }
+
+    if (participant.activeSessionId) {
+      throw AppError.phaseConflict(`Cannot delete participant ${participant.participantCode}: currently in active game session`);
+    }
+
+    if (participant.completedScoredSessionId) {
+      throw AppError.phaseConflict(`Cannot delete participant ${participant.participantCode}: scored results already exist`);
+    }
+
+    await Participant.findByIdAndDelete(id);
+    logger.info('Participant deleted', { participantId: id, code: participant.participantCode });
+    return { deleted: true, participantId: id };
   }
 }

@@ -16,7 +16,9 @@ import {
   cancelSessionSchema,
   voidResultsSchema,
   createQuestionSchema,
+  updateQuestionSchema,
   createQuestionSetSchema,
+  updateQuestionSetSchema,
   awardResolutionSchema
 } from '../validators/schemas.js';
 
@@ -26,11 +28,14 @@ adminRoutes.use(requireAuth, requireHost);
 
 // Participants
 adminRoutes.get('/participants', AdminController.searchParticipants);
+adminRoutes.get('/participants/:id', AdminController.getParticipantById);
 adminRoutes.post('/participants', validateBody(registerParticipantSchema), AdminController.createParticipant);
 adminRoutes.patch('/participants/:id', validateBody(updateParticipantSchema), AdminController.updateParticipant);
+adminRoutes.delete('/participants/:id', requireAdmin, AdminController.deleteParticipant);
 
 // Sessions & Controls
 adminRoutes.get('/sessions', AdminController.listSessions);
+adminRoutes.get('/sessions/:id', AdminController.getSessionById);
 adminRoutes.post('/sessions', validateBody(createSessionSchema), AdminController.createSession);
 adminRoutes.post('/sessions/:id/start', validateBody(startSessionSchema), AdminController.startSession);
 adminRoutes.post('/sessions/:id/pause', validateBody(pauseSessionSchema), AdminController.pauseSession);
@@ -44,9 +49,17 @@ adminRoutes.post('/sessions/:id/void-results', requireAdmin, validateBody(voidRe
 adminRoutes.get('/sessions/:id/results', AdminController.getSessionResults);
 
 // Question Sets & Questions
-adminRoutes.get('/question-sets', AdminController.listQuestionSets);
-adminRoutes.post('/question-sets', requireAdmin, validateBody(createQuestionSetSchema), AdminController.createQuestionSet);
+adminRoutes.get('/questions', AdminController.listQuestions);
+adminRoutes.get('/questions/:id', AdminController.getQuestionById);
 adminRoutes.post('/questions', requireAdmin, validateBody(createQuestionSchema), AdminController.createQuestion);
+adminRoutes.patch('/questions/:id', requireAdmin, validateBody(updateQuestionSchema), AdminController.updateQuestion);
+adminRoutes.delete('/questions/:id', requireAdmin, AdminController.deleteQuestion);
+
+adminRoutes.get('/question-sets', AdminController.listQuestionSets);
+adminRoutes.get('/question-sets/:id', AdminController.getQuestionSetById);
+adminRoutes.post('/question-sets', requireAdmin, validateBody(createQuestionSetSchema), AdminController.createQuestionSet);
+adminRoutes.patch('/question-sets/:id', requireAdmin, validateBody(updateQuestionSetSchema), AdminController.updateQuestionSet);
+adminRoutes.delete('/question-sets/:id', requireAdmin, AdminController.deleteQuestionSet);
 
 // Audit & Export & Awards
 adminRoutes.get('/audit', AdminController.getAuditLogs);

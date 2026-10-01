@@ -174,6 +174,33 @@ export const loginSchema = z.object({
   password: z.string().min(6, 'Password must be at least 6 characters')
 });
 
+export const updateQuestionSchema = z.object({
+  prompt: z.string().min(1).max(1000).optional().transform(val => val ? val.trim() : undefined),
+  options: z.array(questionOptionSchema).length(4).optional(),
+  correctOptionId: optionIdSchema.optional(),
+  explanation: z.string().max(1500).optional().transform(val => val ? val.trim() : undefined),
+  status: z.enum(['DRAFT', 'PUBLISHED', 'ARCHIVED']).optional()
+});
+
+export const updateQuestionSetSchema = z.object({
+  title: z.string().min(1).max(120).optional().transform(val => val ? val.trim() : undefined),
+  difficultyLabel: z.string().max(50).optional(),
+  fiveQuestionVersionIds: z.array(z.string()).length(5).optional(),
+  reserveQuestionVersionIds: z.array(z.string()).min(1).optional(),
+  status: z.enum([QUESTION_SET_STATUS.DRAFT, QUESTION_SET_STATUS.PUBLISHED, QUESTION_SET_STATUS.ARCHIVED]).optional()
+});
+
+export const mongoIdParamSchema = z.object({
+  id: z.string().regex(/^[0-9a-fA-F]{24}$/, 'Invalid resource ID')
+});
+
+export const paginationQuerySchema = z.object({
+  limit: z.coerce.number().int().min(1).max(100).default(50),
+  cursor: z.string().regex(/^[0-9a-fA-F]{24}$/).optional(),
+  query: z.string().max(100).optional(),
+  status: z.string().max(50).optional()
+});
+
 // Award resolution
 export const awardResolutionSchema = z.object({
   participantIds: z.array(z.string()).min(1),
