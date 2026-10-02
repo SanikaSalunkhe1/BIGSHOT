@@ -1,80 +1,5 @@
 import { apiClient } from './client';
 
-// ── Mock Fallback Datasets ──────────────────────────────────────────
-export const fallbackOverviewData = {
-  metrics: {
-    waitingParticipants: 12,
-    activeSessions: 2,
-    completedSessions: 3,
-    scoredParticipants: 18,
-  },
-  activeSessions: [
-    {
-      id: 'sess-001',
-      roomCode: 'ABC12',
-      phase: 'QUESTION_ACTIVE',
-      round: 2,
-      totalRounds: 5,
-      submissions: 4,
-      totalSeats: 6,
-      connectionWarning: false,
-    },
-    {
-      id: 'sess-002',
-      roomCode: 'XYZ99',
-      phase: 'WAITING',
-      round: 0,
-      totalRounds: 5,
-      submissions: 0,
-      totalSeats: 6,
-      connectionWarning: true,
-    },
-  ],
-  auditActions: [
-    { id: 'a1', actor: 'Host', action: 'Started session', room: 'ABC12', timeAgo: '2 min ago' },
-    { id: 'a2', actor: 'Host', action: 'Created session', room: 'XYZ99', timeAgo: '8 min ago' },
-    { id: 'a3', actor: 'Host', action: 'Registered participant P007', room: '—', timeAgo: '15 min ago' },
-    { id: 'a4', actor: 'Host', action: 'Completed session', room: 'DEF45', timeAgo: '1 hr ago' },
-  ],
-};
-
-export const fallbackWaitingPool = [
-  { id: 'p1', code: 'P001', name: 'Player One', college: 'MIT Pune' },
-  { id: 'p2', code: 'P002', name: 'Player Two', college: 'COEP Tech' },
-  { id: 'p3', code: 'P003', name: 'Player Three', college: 'PICT' },
-  { id: 'p4', code: 'P004', name: 'Player Four', college: 'VIT Pune' },
-  { id: 'p5', code: 'P005', name: 'Player Five', college: 'PCCOE' },
-  { id: 'p6', code: 'P006', name: 'Player Six', college: 'DY Patil' },
-  { id: 'p7', code: 'P007', name: 'Rohan Sharma', college: 'MIT Pune' },
-  { id: 'p8', code: 'P008', name: 'Aarav Patel', college: 'COEP Tech' },
-  { id: 'p9', code: 'P009', name: 'Priya Verma', college: 'PICT' },
-  { id: 'p10', code: 'P010', name: 'Ananya Deshmukh', college: 'Cummins College' },
-];
-
-export const fallbackQuestionSets = [
-  {
-    id: 'qs-101',
-    name: 'Web Architecture & Protocols',
-    version: 'v1.2 (Published)',
-    questionCount: 5,
-    durationPerQ: '30s',
-  },
-  {
-    id: 'qs-102',
-    name: 'Operating Systems & Concurrency',
-    version: 'v2.0 (Published)',
-    questionCount: 5,
-    durationPerQ: '30s',
-  },
-  {
-    id: 'qs-103',
-    name: 'Data Structures & Algorithms',
-    version: 'v1.0 (Published)',
-    questionCount: 5,
-    durationPerQ: '30s',
-  },
-];
-
 // ── Admin API Entrypoints ───────────────────────────────────────────
 
 /**
@@ -82,21 +7,54 @@ export const fallbackQuestionSets = [
  */
 export async function fetchOverviewData() {
   try {
-    const data = await apiClient('/admin/sessions');
-    if (data) {
-      return {
-        metrics: data.metrics || fallbackOverviewData.metrics,
-        activeSessions: data.sessions || fallbackOverviewData.activeSessions,
-        auditActions: data.audit || fallbackOverviewData.auditActions,
-        isLive: true,
-      };
-    }
-    throw new Error('No dashboard data received');
-  } catch {
+    const [sessions, participants, auditLogs] = await Promise.all([
+      apiClient('/admin/sessions'),
+      apiClient('/admin/participants'),
+      apiClient('/admin/audit?limit=10')
+    ]);
+
+    const activeSessionsList = Array.isArray(sessions) ? sessions : [];
+    const participantsList = Array.isArray(participants) ? participants : [];
+    const auditList = Array.isArray(auditLogs) ? auditLogs : [];
+
+    const activeCount = activeSessionsList.filter(s => s.phase !== 'COMPLETED' && s.phase !== 'VOIDED').length;
+    const completedCount = activeSessionsList.filter(s => s.phase === 'COMPLETED').length;
+    
+    // Participants without an active session or a completed session are waiting
+    const waitingCount = participantsList.filter(p => !p.activeSessionId && !p.completedScoredSessionId).length;
+    const scoredCount = participantsList.filter(p => p.completedScoredSessionId).length;
+
     return {
-      ...fallbackOverviewData,
-      isLive: false,
+      metrics: {
+        waitingParticipants: waitingCount,
+        activeSessions: activeCount,
+        completedSessions: completedCount,
+        scoredParticipants: scoredCount,
+      },
+      activeSessions: activeSessionsList
+        .filter(s => s.phase === 'WAITING' || s.phase === 'QUESTION_ACTIVE' || s.phase === 'BIG_SHOT_GUESS' || s.phase === 'ROUND_RESOLVED')
+        .map(session => ({
+        ...session,
+        id: session._id || session.id,
+        roomCode: session.publicCode || session.roomCode,
+        round: session.currentRoundNumber || 0,
+        totalRounds: 5,
+        submissions: session.submittedCount || 0,
+        totalSeats: 6,
+        connectionWarning: false
+      })),
+      auditActions: auditList.map(audit => ({
+        id: audit._id || audit.id,
+        actor: audit.actorId === 'SYSTEM_STARTUP_RECOVERY' ? 'System' : 'Host',
+        action: audit.action.charAt(0).toUpperCase() + audit.action.slice(1).replace(/_/g, ' ').toLowerCase(),
+        room: audit.sessionId ? audit.sessionId.toString().substring(0, 6) : '—',
+        timeAgo: new Date(audit.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      })),
+      isLive: true,
     };
+  } catch (err) {
+    console.error("Dashboard fetch failed:", err);
+    throw err;
   }
 }
 
@@ -104,30 +62,52 @@ export async function fetchOverviewData() {
  * Fetch available participants in the waiting pool for session setup.
  */
 export async function fetchWaitingPool() {
-  try {
-    const data = await apiClient('/admin/participants?status=waiting');
-    if (data?.participants && Array.isArray(data.participants)) {
-      return data.participants;
-    }
-    return fallbackWaitingPool;
-  } catch {
-    return fallbackWaitingPool;
+  const data = await apiClient('/admin/participants?waitingOnly=true');
+  if (Array.isArray(data)) {
+    return data.map(p => ({
+      ...p,
+      id: p._id || p.id,
+      code: p.participantCode || p.code,
+    }));
   }
+  throw new Error('Invalid participants response from backend');
 }
+
+/**
+ * Register a new participant.
+ */
+export async function registerParticipant(payload) {
+  return await apiClient('/admin/participants', {
+    method: 'POST',
+    body: payload,
+  });
+}
+
+/**
+ * Fetch all participants.
+ */
+export async function fetchParticipants() {
+  const data = await apiClient('/admin/participants');
+  return data;
+}
+
 
 /**
  * Fetch published question sets.
  */
 export async function fetchPublishedQuestionSets() {
-  try {
-    const data = await apiClient('/admin/question-sets?status=published');
-    if (data?.questionSets && Array.isArray(data.questionSets)) {
-      return data.questionSets;
-    }
-    return fallbackQuestionSets;
-  } catch {
-    return fallbackQuestionSets;
+  const data = await apiClient('/admin/question-sets');
+  if (Array.isArray(data)) {
+    return data.map(qs => ({
+      ...qs,
+      id: qs._id || qs.id,
+      name: qs.title || qs.name,
+      version: `v${qs.version || 1} (Published)`,
+      questionCount: 5,
+      durationPerQ: '30s',
+    }));
   }
+  throw new Error('Invalid question sets response from backend');
 }
 
 /**
@@ -135,26 +115,20 @@ export async function fetchPublishedQuestionSets() {
  * Contract: POST /admin/sessions with { participantIds, bigShotId, questionSetVersionId }
  */
 export async function createSession(payload) {
-  try {
-    const data = await apiClient('/admin/sessions', {
-      method: 'POST',
-      body: payload,
-    });
-    if (data?.roomCode) {
-      return data;
-    }
-    throw new Error('Invalid session response');
-  } catch {
-    // If backend isn't live yet, generate mock created session response
+  const data = await apiClient('/admin/sessions', {
+    method: 'POST',
+    body: payload,
+  });
+  if (data?.session?.publicCode || data?.publicCode) {
+    const sessionDoc = data.session || data;
     return {
-      id: 'sess-' + Date.now(),
-      roomCode: 'BS-' + Math.floor(1000 + Math.random() * 9000),
-      playerCount: payload.participantIds?.length || 6,
-      bigShotId: payload.bigShotId,
-      questionSetId: payload.questionSetVersionId,
-      isMock: true,
+      ...sessionDoc,
+      id: sessionDoc._id || sessionDoc.id,
+      roomCode: sessionDoc.publicCode,
+      seatSecrets: data.seatSecrets || []
     };
   }
+  throw new Error('Invalid session response from backend');
 }
 
 // ── Mock Session Results Datasets ───────────────────────────────────
@@ -317,3 +291,33 @@ export async function voidSessionResults(sessionId, reason) {
   }
 }
 
+// ── Session Control API ─────────────────────────────────────────────
+
+export async function fetchSessionById(id) {
+  const data = await apiClient(`/admin/sessions/${id}`);
+  return data.data || data;
+}
+
+export async function startSession(id, payload) {
+  return await apiClient(`/admin/sessions/${id}/start`, { method: 'POST', body: payload });
+}
+
+export async function pauseSession(id, payload) {
+  return await apiClient(`/admin/sessions/${id}/pause`, { method: 'POST', body: payload });
+}
+
+export async function resumeSession(id, payload) {
+  return await apiClient(`/admin/sessions/${id}/resume`, { method: 'POST', body: payload });
+}
+
+export async function nextRound(id, payload) {
+  return await apiClient(`/admin/sessions/${id}/next`, { method: 'POST', body: payload });
+}
+
+export async function cancelSession(id, payload) {
+  return await apiClient(`/admin/sessions/${id}/cancel`, { method: 'POST', body: payload });
+}
+
+export async function generateSeatClaims(id, payload) {
+  return await apiClient(`/admin/sessions/${id}/seat-claims`, { method: 'POST', body: payload });
+}

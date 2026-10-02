@@ -9,23 +9,20 @@ import {
   fetchWaitingPool,
   fetchPublishedQuestionSets,
   createSession,
-  fallbackWaitingPool,
-  fallbackQuestionSets,
 } from '../../lib/api/admin';
 
 export default function NewSession() {
   const navigate = useNavigate();
 
   // Waiting pool & question sets loaded from API entrypoint
-  const [waitingPool, setWaitingPool] = useState(fallbackWaitingPool);
-  const [questionSets, setQuestionSets] = useState(fallbackQuestionSets);
+  const [waitingPool, setWaitingPool] = useState([]);
+  const [questionSets, setQuestionSets] = useState([]);
+  const [questionSetId, setQuestionSetId] = useState('');
 
   // Selected participant IDs (array of max 6 strings)
   const [selectedPlayerIds, setSelectedPlayerIds] = useState([]);
   // Assigned Big Shot participant ID
   const [bigShotId, setBigShotId] = useState('');
-  // Selected question set ID
-  const [questionSetId, setQuestionSetId] = useState(fallbackQuestionSets[0]?.id || '');
   // Warning message if trying to select a 7th player
   const [selectionWarning, setSelectionWarning] = useState('');
   // Creating room loading state
@@ -38,11 +35,16 @@ export default function NewSession() {
     let isMounted = true;
     Promise.all([fetchWaitingPool(), fetchPublishedQuestionSets()]).then(([pool, sets]) => {
       if (!isMounted) return;
-      if (pool && pool.length > 0) setWaitingPool(pool);
-      if (sets && sets.length > 0) {
+      if (pool) setWaitingPool(pool);
+      if (sets) {
         setQuestionSets(sets);
-        setQuestionSetId((prev) => prev || sets[0].id);
+        if (sets.length > 0) {
+          setQuestionSetId(sets[0].id);
+        }
       }
+    }).catch(err => {
+      console.error('Failed to load initial data:', err);
+      setSelectionWarning(`Failed to load data from backend: ${err.message}`);
     });
 
     return () => {
@@ -97,7 +99,7 @@ export default function NewSession() {
     try {
       const result = await createSession({
         participantIds: selectedPlayerIds,
-        bigShotId,
+        bigShotParticipantId: bigShotId,
         questionSetVersionId: questionSetId,
       });
 
@@ -108,8 +110,13 @@ export default function NewSession() {
         bigShotName: selectedPlayers.find((p) => p.id === bigShotId)?.name,
         questionSetName: selectedQuestionSet?.name,
       });
-    } catch {
-      setSelectionWarning('Failed to create session. Please try again.');
+    } catch (err) {
+      let msg = err.message || 'Failed to create session. Please try again.';
+      if (err.fieldErrors) {
+        const details = Object.values(err.fieldErrors).join(', ');
+        if (details) msg += `: ${details}`;
+      }
+      setSelectionWarning(msg);
     } finally {
       setIsSubmitting(false);
     }
@@ -161,52 +168,59 @@ export default function NewSession() {
             )}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-              {waitingPool.map((player) => {
-                const isSelected = selectedPlayerIds.includes(player.id);
-                const isBigShot = bigShotId === player.id;
+              {waitingPool.length === 0 ? (
+                <div className="col-span-full p-8 rounded-[12px] bg-raised border border-border-control text-center">
+                  <p className="text-secondary mb-2">No participants available in the waiting pool.</p>
+                  <p className="text-sm text-muted">All registered participants are currently in an active session.</p>
+                </div>
+              ) : (
+                waitingPool.map((player) => {
+                  const isSelected = selectedPlayerIds.includes(player.id);
+                  const isBigShot = bigShotId === player.id;
 
-                return (
-                  <button
-                    key={player.id}
-                    type="button"
-                    onClick={() => handleTogglePlayer(player.id)}
-                    className={`relative p-4 rounded-[12px] text-left transition-all duration-140 border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${
-                      isSelected
-                        ? 'bg-selected border-accent text-primary shadow-[0_0_0_1px_rgba(141,223,122,0.3)]'
-                        : 'bg-raised border-border-control hover:bg-hover hover:border-secondary text-primary'
-                    }`}
-                    aria-pressed={isSelected}
-                  >
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="font-mono text-[12px] font-semibold text-muted tracking-wider">
-                        {player.code}
-                      </span>
-                      <div
-                        className={`w-5 h-5 rounded-full border flex items-center justify-center transition-colors ${
-                          isSelected ? 'bg-accent border-accent text-on-accent' : 'border-border-control'
-                        }`}
-                      >
-                        {isSelected && (
-                          <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                            <polyline points="20 6 9 17 4 12" />
-                          </svg>
-                        )}
-                      </div>
-                    </div>
-
-                    <p className="font-semibold text-[15px] truncate">{player.name}</p>
-                    <p className="text-[13px] text-muted truncate mt-0.5">{player.college}</p>
-
-                    {isBigShot && (
-                      <div className="mt-2">
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-[4px] text-[11px] font-bold uppercase tracking-wider bg-accent/20 text-accent border border-accent/40">
-                          ★ Big Shot
+                  return (
+                    <button
+                      key={player.id}
+                      type="button"
+                      onClick={() => handleTogglePlayer(player.id)}
+                      className={`relative p-4 rounded-[12px] text-left transition-all duration-140 border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${
+                        isSelected
+                          ? 'bg-selected border-accent text-primary shadow-[0_0_0_1px_rgba(141,223,122,0.3)]'
+                          : 'bg-raised border-border-control hover:bg-hover hover:border-secondary text-primary'
+                      }`}
+                      aria-pressed={isSelected}
+                    >
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="font-mono text-[12px] font-semibold text-muted tracking-wider">
+                          {player.code}
                         </span>
+                        <div
+                          className={`w-5 h-5 rounded-full border flex items-center justify-center transition-colors ${
+                            isSelected ? 'bg-accent border-accent text-on-accent' : 'border-border-control'
+                          }`}
+                        >
+                          {isSelected && (
+                            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                              <polyline points="20 6 9 17 4 12" />
+                            </svg>
+                          )}
+                        </div>
                       </div>
-                    )}
-                  </button>
-                );
-              })}
+
+                      <p className="font-semibold text-[15px] truncate">{player.name}</p>
+                      <p className="text-[13px] text-muted truncate mt-0.5">{player.college}</p>
+
+                      {isBigShot && (
+                        <div className="mt-2">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-[4px] text-[11px] font-bold uppercase tracking-wider bg-accent/20 text-accent border border-accent/40">
+                            ★ Big Shot
+                          </span>
+                        </div>
+                      )}
+                    </button>
+                  );
+                })
+              )}
             </div>
           </section>
 
@@ -360,9 +374,14 @@ export default function NewSession() {
             <div className="mt-6">
               <Button
                 variant="primary"
-                onClick={handleCreateRoom}
-                disabled={!isReadyToCreate || isSubmitting}
-                className="w-full text-[15px] min-h-[48px]"
+                onClick={() => {
+                  if (!isReadyToCreate) {
+                    setSelectionWarning(`Cannot create room yet: ${blockers.join(', ')}`);
+                    return;
+                  }
+                  handleCreateRoom();
+                }}
+                className={`w-full text-[15px] min-h-[48px] ${!isReadyToCreate ? 'opacity-50' : ''}`}
                 aria-busy={isSubmitting}
               >
                 {isSubmitting ? 'Creating Room…' : 'Create Room'}
@@ -408,6 +427,19 @@ export default function NewSession() {
               <div className="flex justify-between">
                 <span className="text-muted">Questions:</span>
                 <span className="font-semibold text-primary">{createdRoom.questionSetName}</span>
+              </div>
+            </div>
+
+            <div className="mt-4 p-3 bg-panel border border-border-control rounded">
+              <h4 className="text-xs font-semibold uppercase tracking-wider text-muted mb-2">Participant Entry Keys</h4>
+              <p className="text-xs text-secondary mb-3">Distribute these keys to players. They are only shown once!</p>
+              <div className="space-y-1 max-h-[150px] overflow-y-auto pr-2">
+                {createdRoom.seatSecrets?.map(secret => (
+                  <div key={secret.participantCode} className="flex justify-between items-center bg-raised p-2 rounded text-sm">
+                    <span className="font-mono text-muted">{secret.participantCode}</span>
+                    <span className="font-mono font-semibold text-primary">{secret.rawSecret}</span>
+                  </div>
+                ))}
               </div>
             </div>
 

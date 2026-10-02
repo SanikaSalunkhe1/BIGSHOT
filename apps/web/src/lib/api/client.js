@@ -15,6 +15,7 @@ export async function apiClient(endpoint, options = {}) {
 
   const config = {
     credentials: 'include',
+    cache: 'no-store', // Prevent browser from caching GET requests!
     ...options,
     headers,
   };

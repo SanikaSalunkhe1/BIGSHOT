@@ -24,15 +24,18 @@ export function errorHandler(err, req, res, next) {
     for (const [key, val] of Object.entries(err.errors || {})) {
       fieldErrors[key] = val.message;
     }
+    logger.warn('Mongoose ValidationError', { statusCode, errorCode, message, fieldErrors });
   } else if (err.name === 'CastError') {
     statusCode = 422;
     errorCode = 'INVALID_INPUT';
     message = `Invalid format for field ${err.path}`;
+    logger.warn('Mongoose CastError', { statusCode, errorCode, message, path: err.path });
   } else if (err.code === 11000) {
     // Duplicate key in Mongo
     statusCode = 409;
     errorCode = 'DUPLICATE_RESOURCE';
     message = 'A duplicate resource already exists';
+    logger.warn('Mongoose DuplicateKey', { statusCode, errorCode, message });
   } else {
     logger.error('Unhandled server error', {
       requestId,
