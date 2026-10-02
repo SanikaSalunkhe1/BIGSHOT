@@ -19,7 +19,8 @@ import {
   updateQuestionSchema,
   createQuestionSetSchema,
   updateQuestionSetSchema,
-  awardResolutionSchema
+  awardResolutionSchema,
+  seatClaimSchema
 } from '../validators/schemas.js';
 
 export const adminRoutes = Router();
@@ -37,6 +38,7 @@ adminRoutes.delete('/participants/:id', requireAdmin, AdminController.deletePart
 adminRoutes.get('/sessions', AdminController.listSessions);
 adminRoutes.get('/sessions/:id', AdminController.getSessionById);
 adminRoutes.post('/sessions', validateBody(createSessionSchema), AdminController.createSession);
+adminRoutes.post('/sessions/:id/seat-claims', validateBody(seatClaimSchema), AdminController.generateSeatClaims);
 adminRoutes.post('/sessions/:id/start', validateBody(startSessionSchema), AdminController.startSession);
 adminRoutes.post('/sessions/:id/pause', validateBody(pauseSessionSchema), AdminController.pauseSession);
 adminRoutes.post('/sessions/:id/resume', validateBody(resumeSessionSchema), AdminController.resumeSession);

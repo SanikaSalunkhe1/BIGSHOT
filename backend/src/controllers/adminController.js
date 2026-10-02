@@ -160,6 +160,26 @@ export class AdminController {
     }
   }
 
+  static async generateSeatClaims(req, res, next) {
+    try {
+      const { id } = req.params;
+      const { participantId } = req.body;
+      
+      const result = await SessionService.rotateSeatClaim({
+        sessionId: id,
+        participantId,
+        actorId: req.user.actorId
+      });
+
+      res.status(201).json({
+        data: result,
+        meta: { serverNow: Date.now() }
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
   static async startSession(req, res, next) {
     try {
       const { id } = req.params;

@@ -170,6 +170,62 @@ export class SessionService {
   }
 
   /**
+   * Issues/rotates one seat's secret; returns once.
+   */
+  static async rotateSeatClaim({ sessionId, participantId, actorId = 'HOST' }) {
+    return await withTransaction(async (mongoSession) => {
+      const session = await GameSession.findById(sessionId).session(mongoSession);
+      if (!session) {
+        throw AppError.notFound('Session not found');
+      }
+
+      if (session.phase === PHASES.COMPLETED || session.phase === PHASES.CANCELLED) {
+        throw AppError.phaseConflict(`Cannot rotate seat claims in phase ${session.phase}`);
+      }
+
+      const seatIndex = session.seats.findIndex(s => String(s.participantId) === String(participantId));
+      if (seatIndex === -1) {
+        throw AppError.forbidden('Participant is not assigned to this session');
+      }
+
+      const seat = session.seats[seatIndex];
+      seat.credentialGeneration += 1;
+      session.markModified('seats');
+      
+      const rawSecret = generateSecureToken(16); // 128-bit secret
+      
+      const newClaim = new SeatClaim({
+        sessionId: session._id,
+        participantId: seat.participantId,
+        claimSecretHash: sha256(rawSecret),
+        generation: seat.credentialGeneration,
+        expiresAt: new Date(Date.now() + 48 * 60 * 60 * 1000)
+      });
+      await newClaim.save({ session: mongoSession });
+
+      await session.save({ session: mongoSession });
+
+      await AuditEvent.create([{
+        eventId: session.eventId,
+        sessionId: session._id,
+        actorId: String(actorId),
+        action: 'SEAT_CLAIM_ROTATED',
+        beforeVersion: session.stateVersion,
+        afterVersion: session.stateVersion, // does not affect stateVersion
+        timestamp: new Date(),
+        metadata: { participantId }
+      }], { session: mongoSession });
+
+      return {
+        participantId: String(seat.participantId),
+        participantCode: seat.participantCode,
+        claimSecret: rawSecret,
+        generation: seat.credentialGeneration
+      };
+    });
+  }
+
+  /**
    * Sets player ready status for their seat.
    */
   static async setPlayerReady({ sessionId, participantId, ready }) {
