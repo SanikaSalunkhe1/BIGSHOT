@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import PageHeader from '../../components/ui/PageHeader';
 import SectionHeader from '../../components/ui/SectionHeader';
@@ -7,44 +7,7 @@ import Button from '../../components/ui/Button';
 import LoadingState from '../../components/ui/LoadingState';
 import ErrorState from '../../components/ui/ErrorState';
 import EmptyState from '../../components/ui/EmptyState';
-
-// ─── Mock data (replace with API calls when backend is connected) ───
-const mockMetrics = {
-  waitingParticipants: 12,
-  activeSessions: 2,
-  completedSessions: 3,
-  scoredParticipants: 18,
-};
-
-const mockActiveSessions = [
-  {
-    id: 'sess-001',
-    roomCode: 'ABC12',
-    phase: 'QUESTION_ACTIVE',
-    round: 2,
-    totalRounds: 5,
-    submissions: 4,
-    totalSeats: 6,
-    connectionWarning: false,
-  },
-  {
-    id: 'sess-002',
-    roomCode: 'XYZ99',
-    phase: 'WAITING',
-    round: 0,
-    totalRounds: 5,
-    submissions: 0,
-    totalSeats: 6,
-    connectionWarning: true,
-  },
-];
-
-const mockAuditActions = [
-  { id: 'a1', actor: 'Host', action: 'Started session', room: 'ABC12', timeAgo: '2 min ago' },
-  { id: 'a2', actor: 'Host', action: 'Created session', room: 'XYZ99', timeAgo: '8 min ago' },
-  { id: 'a3', actor: 'Host', action: 'Registered participant P007', room: '—', timeAgo: '15 min ago' },
-  { id: 'a4', actor: 'Host', action: 'Completed session', room: 'DEF45', timeAgo: '1 hr ago' },
-];
+import { fetchOverviewData } from '../../lib/api/admin';
 
 // ─── Phase display helpers ──────────────────────────────────────────
 const PHASE_CONFIG = {
@@ -94,16 +57,38 @@ export default function Overview() {
   const [activeSessions, setActiveSessions] = useState([]);
   const [auditActions, setAuditActions] = useState([]);
 
-  // Simulate initial data fetch
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setMetrics(mockMetrics);
-      setActiveSessions(mockActiveSessions);
-      setAuditActions(mockAuditActions);
-      setViewState('normal');
-    }, 600);
+  // Load dashboard data via API entrypoint
+  const loadOverview = useCallback(() => {
+    fetchOverviewData()
+      .then((data) => {
+        setMetrics(data.metrics);
+        setActiveSessions(data.activeSessions);
+        setAuditActions(data.auditActions);
+        setViewState('normal');
+      })
+      .catch(() => {
+        setViewState('error');
+      });
+  }, []);
 
-    return () => clearTimeout(timer);
+  useEffect(() => {
+    let isMounted = true;
+    fetchOverviewData()
+      .then((data) => {
+        if (!isMounted) return;
+        setMetrics(data.metrics);
+        setActiveSessions(data.activeSessions);
+        setAuditActions(data.auditActions);
+        setViewState('normal');
+      })
+      .catch(() => {
+        if (!isMounted) return;
+        setViewState('error');
+      });
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   // ── Loading ─────────────────────────────────────────────────────
@@ -126,12 +111,7 @@ export default function Overview() {
           message="Something went wrong while fetching your data. Please try again."
           onRetry={() => {
             setViewState('loading');
-            setTimeout(() => {
-              setMetrics(mockMetrics);
-              setActiveSessions(mockActiveSessions);
-              setAuditActions(mockAuditActions);
-              setViewState('normal');
-            }, 600);
+            loadOverview();
           }}
         />
       </>

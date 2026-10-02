@@ -44,6 +44,7 @@ export default function App() {
           <Route path="/admin/sessions/:id" element={<SessionControl />} />
           <Route path="/admin/questions" element={<Questions />} />
           <Route path="/admin/results" element={<AdminResults />} />
+          <Route path="/admin/leaderboard" element={<Leaderboard />} />
           <Route path="/admin/audit" element={<Audit />} />
         </Route>
       </Routes>
