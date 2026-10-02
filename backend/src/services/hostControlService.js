@@ -154,6 +154,10 @@ export class HostControlService {
         throw AppError.notFound('Session not found');
       }
 
+      if (session.phase === PHASES.COMPLETED || session.phase === PHASES.CANCELLED) {
+        throw AppError.phaseConflict(`Cannot resume a ${session.phase.toLowerCase()} session`);
+      }
+
       if (!session.paused) {
         throw AppError.phaseConflict('Session is not paused');
       }
@@ -436,6 +440,14 @@ export class HostControlService {
         throw AppError.notFound('Session not found');
       }
 
+      if (oldSession.phase === PHASES.COMPLETED) {
+        throw AppError.phaseConflict('Cannot restart a completed session. Results are finalized.');
+      }
+
+      if (oldSession.phase === PHASES.CANCELLED) {
+        throw AppError.phaseConflict('Cannot restart an already cancelled session');
+      }
+
       if (expectedVersion !== undefined && oldSession.stateVersion !== expectedVersion) {
         throw AppError.staleState('Session version mismatch', {
           currentVersion: oldSession.stateVersion,
@@ -482,6 +494,14 @@ export class HostControlService {
       const session = await GameSession.findById(sessionId).session(mongoSession);
       if (!session) {
         throw AppError.notFound('Session not found');
+      }
+
+      if (session.phase === PHASES.COMPLETED) {
+        throw AppError.phaseConflict('Cannot cancel a completed session. Use void results for administrative override.');
+      }
+
+      if (session.phase === PHASES.CANCELLED) {
+        throw AppError.phaseConflict('Session is already cancelled');
       }
 
       if (expectedVersion !== undefined && session.stateVersion !== expectedVersion) {

@@ -9,6 +9,7 @@ import {
   Event
 } from '../models/index.js';
 import { PHASES } from '../config/constants.js';
+import { calculateCompetitionRanks } from '../game/engine.js';
 import { ParticipantService } from '../services/participantService.js';
 import { SessionService } from '../services/sessionService.js';
 import { HostControlService } from '../services/hostControlService.js';
@@ -361,10 +362,17 @@ export class AdminController {
 
       const results = await Result.find({ sessionId: id, valid: true })
         .populate('participantId', 'participantCode displayName college')
-        .sort({ finalLives: -1, correctCount: -1, totalTimeMs: 1 });
+        .lean();
+
+      const formatted = results.map(r => ({
+        ...r,
+        participantCode: r.participantId?.participantCode || ''
+      }));
+
+      const rankedResults = calculateCompetitionRanks(formatted);
 
       res.json({
-        data: results,
+        data: rankedResults,
         meta: { serverNow: Date.now() }
       });
     } catch (err) {
