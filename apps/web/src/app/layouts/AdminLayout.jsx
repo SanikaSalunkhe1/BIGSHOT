@@ -1,21 +1,74 @@
-import { Outlet, Link } from 'react-router-dom';
+import { Outlet, Link, useLocation } from 'react-router-dom';
+
 export default function AdminLayout() {
+  const location = useLocation();
+
+  const navItems = [
+    { label: 'Overview', to: '/admin', exact: true },
+    { label: 'Participants', to: '/admin/participants' },
+    { label: 'Sessions', to: '/admin/sessions/new' },
+    { label: 'Questions', to: '/admin/questions' },
+    { label: 'Results', to: '/admin/results' },
+    { label: 'Leaderboard', to: '/admin/leaderboard' },
+    { label: 'Audit', to: '/admin/audit' },
+  ];
+
   return (
-    <div className="min-h-screen flex bg-canvas">
-      <aside className="w-[240px] bg-panel border-r border-border-subtle flex flex-col hidden lg:flex">
+    <div className="min-h-screen flex flex-col lg:flex-row bg-canvas">
+      {/* Mobile Top Navigation */}
+      <div className="lg:hidden bg-panel border-b border-border-subtle p-3 flex items-center justify-between overflow-x-auto gap-2">
+        <span className="font-display font-bold text-sm text-primary pr-2">Admin</span>
+        <div className="flex gap-1 overflow-x-auto text-xs py-1">
+          {navItems.map((item) => {
+            const isActive = item.exact
+              ? location.pathname === item.to
+              : location.pathname.startsWith(item.to);
+            return (
+              <Link
+                key={item.to}
+                to={item.to}
+                className={`px-2.5 py-1.5 rounded whitespace-nowrap transition-colors ${
+                  isActive
+                    ? 'bg-accent/15 text-accent font-semibold'
+                    : 'text-secondary hover:bg-hover hover:text-primary'
+                }`}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Desktop Sidebar */}
+      <aside className="w-[240px] bg-panel border-r border-border-subtle flex-col hidden lg:flex">
         <div className="h-[72px] flex items-center px-6 border-b border-border-subtle font-display font-bold text-xl text-primary">
           Admin
         </div>
-        <nav className="flex-1 p-4 flex flex-col gap-2 text-sm">
-          <Link to="/admin" className="p-2 rounded hover:bg-hover">Overview</Link>
-          <Link to="/admin/participants" className="p-2 rounded hover:bg-hover">Participants</Link>
-          <Link to="/admin/sessions/new" className="p-2 rounded hover:bg-hover">Sessions</Link>
-          <Link to="/admin/questions" className="p-2 rounded hover:bg-hover">Questions</Link>
-          <Link to="/admin/leaderboard" className="p-2 rounded hover:bg-hover">Leaderboard</Link>
-          <Link to="/admin/audit" className="p-2 rounded hover:bg-hover">Audit</Link>
+        <nav className="flex-1 p-4 flex flex-col gap-1 text-sm">
+          {navItems.map((item) => {
+            const isActive = item.exact
+              ? location.pathname === item.to
+              : location.pathname.startsWith(item.to);
+            return (
+              <Link
+                key={item.to}
+                to={item.to}
+                className={`px-3 py-2 rounded transition-colors ${
+                  isActive
+                    ? 'bg-hover text-accent font-semibold border-l-2 border-accent'
+                    : 'text-secondary hover:text-primary hover:bg-hover'
+                }`}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
         </nav>
       </aside>
-      <main className="flex-1 flex flex-col max-w-[1440px] mx-auto p-4 md:p-6 lg:p-8">
+
+      {/* Main Content Area */}
+      <main className="flex-1 flex flex-col max-w-[1440px] mx-auto p-4 md:p-6 lg:p-8 w-full">
         <Outlet />
       </main>
     </div>
