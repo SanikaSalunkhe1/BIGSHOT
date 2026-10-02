@@ -156,6 +156,11 @@ export const createQuestionSetSchema = z.object({
   return new Set(allIds).size === allIds.length;
 }, { message: 'Question versions cannot be duplicated between primary and reserve sets' });
 
+// Seat Claim Rotation
+export const seatClaimSchema = z.object({
+  participantId: z.string().min(1, 'Participant ID is required')
+});
+
 // Session Creation
 export const createSessionSchema = z.object({
   participantIds: z.array(z.string()).length(6, 'Must specify exactly 6 participant IDs'),
