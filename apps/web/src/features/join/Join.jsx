@@ -38,7 +38,7 @@ export default function Join() {
           <Card className="w-full relative bg-panel/90 backdrop-blur-xl border-none p-8 flex flex-col gap-8 rounded-2xl">
             <div className="text-center">
               <h1 className="text-3xl font-display font-bold text-primary tracking-tight">Enter your assigned room</h1>
-              <p className="text-secondary mt-2">The Digital Apocalypse awaits.</p>
+              <p className="text-secondary mt-2">The Cyber Roulette awaits.</p>
             </div>
             
             <div className="space-y-6">
