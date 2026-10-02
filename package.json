@@ -8,6 +8,7 @@
     "backend"
   ],
   "scripts": {
+    "dev": "npm --workspace=apps/web run dev",
     "dev:backend": "npm --workspace=backend run dev",
     "dev:frontend": "npm --workspace=apps/web run dev",
     "test": "npm --workspace=backend run test",
