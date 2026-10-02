@@ -1,0 +1,19 @@
+{
+  "name": "technitude-bigshot",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "backend"
+  ],
+  "scripts": {
+    "dev:backend": "npm --workspace=backend run dev",
+    "dev:frontend": "npm --workspace=apps/web run dev",
+    "test": "npm --workspace=backend run test",
+    "test:unit": "npm --workspace=backend run test:unit",
+    "test:integration": "npm --workspace=backend run test:integration",
+    "test:concurrency": "npm --workspace=backend run test:concurrency",
+    "test:security": "npm --workspace=backend run test:security"
+  }
+}
