@@ -529,6 +529,19 @@ export class AdminController {
     }
   }
 
+  static async publishQuestionSet(req, res, next) {
+    try {
+      const { id } = req.params;
+      const set = await QuestionService.publishQuestionSet(id);
+      res.json({
+        data: set,
+        meta: { serverNow: Date.now() }
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
   static async deleteQuestionSet(req, res, next) {
     try {
       const { id } = req.params;

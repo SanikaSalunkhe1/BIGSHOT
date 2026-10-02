@@ -61,6 +61,7 @@ adminRoutes.get('/question-sets', AdminController.listQuestionSets);
 adminRoutes.get('/question-sets/:id', AdminController.getQuestionSetById);
 adminRoutes.post('/question-sets', requireAdmin, validateBody(createQuestionSetSchema), AdminController.createQuestionSet);
 adminRoutes.patch('/question-sets/:id', requireAdmin, validateBody(updateQuestionSetSchema), AdminController.updateQuestionSet);
+adminRoutes.post('/question-sets/:id/publish', requireAdmin, AdminController.publishQuestionSet);
 adminRoutes.delete('/question-sets/:id', requireAdmin, AdminController.deleteQuestionSet);
 
 // Audit & Export & Awards
