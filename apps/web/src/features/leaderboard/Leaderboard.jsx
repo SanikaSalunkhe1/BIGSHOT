@@ -4,23 +4,7 @@ import Button from '../../components/ui/Button';
 import LoadingState from '../../components/ui/LoadingState';
 import ErrorState from '../../components/ui/ErrorState';
 import EmptyState from '../../components/ui/EmptyState';
-
-// ── Extended demo data matching authoritative engine requirements ──
-// Ranking priorities: Lives DESC -> Correct DESC -> Time ASC -> Tie
-const initialLeaderboardData = [
-  { rank: 1, isTie: false, code: 'P001', name: 'Player One', lives: 7, correct: 4, totalRounds: 5, timeMs: 64200 },
-  { rank: 2, isTie: true,  code: 'P003', name: 'Player Three', lives: 6, correct: 5, totalRounds: 5, timeMs: 70000 },
-  { rank: 2, isTie: true,  code: 'P004', name: 'Player Four', lives: 6, correct: 5, totalRounds: 5, timeMs: 70000 },
-  { rank: 4, isTie: false, code: 'P005', name: 'Player Five', lives: 6, correct: 4, totalRounds: 5, timeMs: 40000 },
-  { rank: 5, isTie: false, code: 'P006', name: 'Player Six', lives: 5, correct: 3, totalRounds: 5, timeMs: 82500 },
-  { rank: 6, isTie: false, code: 'P002', name: 'Player Two', lives: 4, correct: 2, totalRounds: 5, timeMs: 91100 },
-  { rank: 7, isTie: false, code: 'P007', name: 'Rohan Sharma', lives: 4, correct: 2, totalRounds: 5, timeMs: 98400 },
-  { rank: 8, isTie: false, code: 'P008', name: 'Aarav Patel', lives: 3, correct: 3, totalRounds: 5, timeMs: 104200 },
-  { rank: 9, isTie: false, code: 'P009', name: 'Priya Verma', lives: 3, correct: 2, totalRounds: 5, timeMs: 112000 },
-  { rank: 10, isTie: false, code: 'P010', name: 'Ananya Deshmukh', lives: 2, correct: 1, totalRounds: 5, timeMs: 120000 },
-  { rank: 11, isTie: false, code: 'P011', name: 'Vikram Joshi', lives: 2, correct: 1, totalRounds: 5, timeMs: 125400 },
-  { rank: 12, isTie: false, code: 'P012', name: 'Neha Kulkarni', lives: 1, correct: 1, totalRounds: 5, timeMs: 130000 },
-];
+import { fetchLeaderboard } from '../../lib/api/leaderboard';
 
 const ROWS_PER_PAGE = 10;
 const CYCLE_INTERVAL_SEC = 15;
@@ -37,16 +21,36 @@ export default function Leaderboard() {
 
   const containerRef = useRef(null);
 
-  // Initial data fetch simulation
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      // Merge with demoLeaderboard if available or use full authoritative dataset
-      setData(initialLeaderboardData);
-      setViewState('normal');
-      setLastUpdated(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
-    }, 500);
+  // Load standings via API entrypoint
+  const loadStandings = useCallback(() => {
+    fetchLeaderboard()
+      .then((res) => {
+        setData(res.rows);
+        setLastUpdated(res.updatedAt);
+        setViewState('normal');
+      })
+      .catch(() => {
+        setViewState('error');
+      });
+  }, []);
 
-    return () => clearTimeout(timer);
+  useEffect(() => {
+    let isMounted = true;
+    fetchLeaderboard()
+      .then((res) => {
+        if (!isMounted) return;
+        setData(res.rows);
+        setLastUpdated(res.updatedAt);
+        setViewState('normal');
+      })
+      .catch(() => {
+        if (!isMounted) return;
+        setViewState('error');
+      });
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   // Filter dataset by search (preserves global ranks)
@@ -133,10 +137,7 @@ export default function Leaderboard() {
           message="Unable to fetch official standings. Please check connection and try again."
           onRetry={() => {
             setViewState('loading');
-            setTimeout(() => {
-              setData(initialLeaderboardData);
-              setViewState('normal');
-            }, 500);
+            loadStandings();
           }}
         />
       </div>
