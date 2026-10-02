@@ -18,36 +18,42 @@ import SessionControl from '../features/admin/SessionControl';
 import Questions from '../features/admin/Questions';
 import AdminResults from '../features/admin/Results';
 import Audit from '../features/admin/Audit';
+import { AuthProvider, AuthGuard } from '../features/admin/AuthGuard';
 
 export default function App() {
   return (
     <Router>
-      <Routes>
-        <Route element={<PublicLayout />}>
-          <Route path="/" element={<Landing />} />
-          <Route path="/rules" element={<Rules />} />
-          <Route path="/join" element={<Join />} />
-          <Route path="/leaderboard" element={<Leaderboard />} />
-          <Route path="/display" element={<Display />} />
-        </Route>
-        
-        <Route element={<PlayerLayout />}>
-          <Route path="/play/:sessionId" element={<Lobby />} />
-          <Route path="/results/:sessionId" element={<Results />} />
-        </Route>
-        
-        <Route element={<AdminLayout />}>
+      <AuthProvider>
+        <Routes>
+          <Route element={<PublicLayout />}>
+            <Route path="/" element={<Landing />} />
+            <Route path="/rules" element={<Rules />} />
+            <Route path="/join" element={<Join />} />
+            <Route path="/leaderboard" element={<Leaderboard />} />
+            <Route path="/display" element={<Display />} />
+          </Route>
+          
+          <Route element={<PlayerLayout />}>
+            <Route path="/play/:sessionId" element={<Lobby />} />
+            <Route path="/results/:sessionId" element={<Results />} />
+          </Route>
+
+          {/* Un-guarded login (so no sidebar) */}
           <Route path="/admin/login" element={<AdminLogin />} />
-          <Route path="/admin" element={<AdminOverview />} />
-          <Route path="/admin/participants" element={<Participants />} />
-          <Route path="/admin/sessions/new" element={<NewSession />} />
-          <Route path="/admin/sessions/:id" element={<SessionControl />} />
-          <Route path="/admin/questions" element={<Questions />} />
-          <Route path="/admin/results" element={<AdminResults />} />
-          <Route path="/admin/leaderboard" element={<Leaderboard />} />
-          <Route path="/admin/audit" element={<Audit />} />
-        </Route>
-      </Routes>
+          
+          {/* Guarded Admin Shell */}
+          <Route element={<AuthGuard><AdminLayout /></AuthGuard>}>
+            <Route path="/admin" element={<AdminOverview />} />
+            <Route path="/admin/participants" element={<Participants />} />
+            <Route path="/admin/sessions/new" element={<NewSession />} />
+            <Route path="/admin/sessions/:id" element={<SessionControl />} />
+            <Route path="/admin/questions" element={<Questions />} />
+            <Route path="/admin/results" element={<AdminResults />} />
+            <Route path="/admin/leaderboard" element={<Leaderboard />} />
+            <Route path="/admin/audit" element={<Audit />} />
+          </Route>
+        </Routes>
+      </AuthProvider>
     </Router>
   );
 }

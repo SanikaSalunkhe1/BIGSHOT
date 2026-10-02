@@ -1,7 +1,9 @@
 import { Outlet, Link, useLocation } from 'react-router-dom';
+import { useAuth } from '../../features/admin/AuthGuard';
 
 export default function AdminLayout() {
   const location = useLocation();
+  const { logout } = useAuth();
 
   const navItems = [
     { label: 'Overview', to: '/admin', exact: true },
@@ -64,6 +66,15 @@ export default function AdminLayout() {
               </Link>
             );
           })}
+          
+          <div className="mt-auto pt-4 border-t border-border-subtle">
+            <button
+              onClick={() => logout()}
+              className="w-full text-left px-3 py-2 rounded transition-colors text-danger hover:bg-danger/10 font-semibold"
+            >
+              Log out
+            </button>
+          </div>
         </nav>
       </aside>
 
