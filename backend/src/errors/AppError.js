@@ -85,4 +85,8 @@ export class AppError extends Error {
   static transactionFailure(message = 'Transaction aborted due to concurrent modification. Please retry.') {
     return new AppError(ERROR_CODES.TRANSACTION_FAILURE, message, 409);
   }
+
+  static internalError(message = 'An internal server error occurred') {
+    return new AppError(ERROR_CODES.INTERNAL_ERROR, message, 500);
+  }
 }

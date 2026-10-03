@@ -458,6 +458,7 @@ export class HostControlService {
       // Mark old session cancelled
       oldSession.phase = PHASES.CANCELLED;
       oldSession.scoringValidity = SCORING_VALIDITY.VOID;
+      oldSession.deadlineAt = null;
       oldSession.stateVersion += 1;
       await oldSession.save({ session: mongoSession });
 
@@ -490,6 +491,20 @@ export class HostControlService {
    * Cancels a session cleanly.
    */
   static async cancelSession({ sessionId, expectedVersion, reason, actorId = 'HOST', commandId }) {
+    const actorIdStr = String(actorId);
+
+    if (commandId) {
+      const requestHash = hashPayload({ sessionId, action: 'CANCEL_SESSION', expectedVersion, reason });
+      const existingReceipt = await CommandReceipt.findOne({ actorId: actorIdStr, commandId });
+      if (existingReceipt) {
+        if (existingReceipt.requestHash === requestHash) {
+          return existingReceipt.result;
+        } else {
+          throw AppError.idempotencyMismatch();
+        }
+      }
+    }
+
     return await withTransaction(async (mongoSession) => {
       const session = await GameSession.findById(sessionId).session(mongoSession);
       if (!session) {
@@ -513,6 +528,7 @@ export class HostControlService {
 
       session.phase = PHASES.CANCELLED;
       session.scoringValidity = SCORING_VALIDITY.VOID;
+      session.deadlineAt = null;
       session.stateVersion += 1;
       await session.save({ session: mongoSession });
 
@@ -524,6 +540,20 @@ export class HostControlService {
         { session: mongoSession }
       );
 
+      const resultPayload = session;
+
+      if (commandId) {
+        const requestHash = hashPayload({ sessionId, action: 'CANCEL_SESSION', expectedVersion, reason });
+        await new CommandReceipt({
+          actorId: actorIdStr,
+          commandId,
+          action: 'CANCEL_SESSION',
+          requestHash,
+          result: resultPayload,
+          expiresAt: new Date(Date.now() + 48 * 60 * 60 * 1000)
+        }).save({ session: mongoSession });
+      }
+
       await Outbox.create([{
         aggregateId: String(session._id),
         stateVersion: session.stateVersion,
@@ -534,7 +564,7 @@ export class HostControlService {
       await AuditEvent.create([{
         eventId: session.eventId,
         sessionId: session._id,
-        actorId: String(actorId),
+        actorId: actorIdStr,
         action: 'SESSION_CANCELLED',
         reason,
         commandId,
@@ -544,7 +574,7 @@ export class HostControlService {
       }], { session: mongoSession });
 
       logger.info('Session cancelled', { sessionId: session._id, reason });
-      return session;
+      return resultPayload;
     });
   }
 
