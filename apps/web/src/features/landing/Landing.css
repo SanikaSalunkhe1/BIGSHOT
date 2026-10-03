@@ -364,238 +364,63 @@
   text-shadow: 0 0 30px rgba(117, 255, 66, 0.4);
 }
 
-/* ⚡ HIGH-VOLTAGE LIGHTNING STYLE FOR THE CYBER ROULETTE ⚡ */
-.raw-landing .lightning-title-wrap {
-  position: relative;
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  margin: 16px auto 12px;
-  max-width: 100%;
-  user-select: none;
-  z-index: 5;
-}
-
-.raw-landing .lightning-title-inner {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  padding: 10px 32px;
-  background: radial-gradient(ellipse at 50% 50%, rgba(14, 38, 22, 0.85) 0%, rgba(5, 14, 8, 0.95) 100%);
-  border: 1.5px solid rgba(117, 255, 66, 0.6);
-  border-radius: 999px;
-  box-shadow: 
-    0 0 20px rgba(117, 255, 66, 0.4),
-    0 0 45px rgba(0, 240, 255, 0.25),
-    inset 0 0 20px rgba(117, 255, 66, 0.25),
-    inset 0 0 35px rgba(0, 240, 255, 0.15);
-  backdrop-filter: blur(14px);
-  animation: lightning-chassis-surge 2.8s ease-in-out infinite;
-}
-
-.raw-landing .lightning-text-container {
-  position: relative;
-  display: inline-block;
-  font-family: 'Audiowide', 'Orbitron', 'Rajdhani', sans-serif;
-  font-size: clamp(16px, 3.2vw, 28px);
-  font-weight: 900;
-  letter-spacing: 0.38em;
+/* ⚡ FREE-STANDING HIGH-VOLTAGE LIGHTNING TYPOGRAPHY ⚡ */
+.raw-landing .cyber-roulette-lightning {
+  font-family: 'Faster One', 'Rubik Glitch', 'Audiowide', sans-serif;
+  font-weight: 400;
+  font-size: clamp(22px, 4.4vw, 42px);
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  text-align: center;
-}
-
-.raw-landing .lightning-glow-layer {
-  position: absolute;
-  inset: 0;
-  color: transparent;
-  text-shadow: 
-    0 0 10px rgba(255, 255, 255, 0.9),
-    0 0 20px rgba(117, 255, 66, 0.9),
-    0 0 35px rgba(0, 240, 255, 0.8),
-    0 0 60px rgba(117, 255, 66, 0.6),
-    0 0 90px rgba(0, 240, 255, 0.5);
-  pointer-events: none;
-  animation: electric-glow-pulse 2s ease-in-out infinite alternate;
-}
-
-.raw-landing .lightning-crackle-layer {
-  position: absolute;
-  inset: 0;
-  color: #FFFFFF;
-  opacity: 0;
-  pointer-events: none;
-  filter: drop-shadow(0 0 14px #FFFFFF) drop-shadow(0 0 25px #00F0FF);
-  animation: electric-crackle-flicker 3.2s infinite;
-}
-
-.raw-landing .lightning-core-text {
-  position: relative;
-  z-index: 2;
+  margin: 16px auto 0;
+  padding: 0;
   background: linear-gradient(
     90deg, 
     #75FF42 0%, 
     #FFFFFF 20%, 
     #00F0FF 45%, 
     #FFFFFF 70%, 
-    #75FF42 90%, 
+    #75FF42 88%, 
     #FFE600 100%
   );
-  background-size: 250% auto;
+  background-size: 200% auto;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  -webkit-text-stroke: 0.5px rgba(255, 255, 255, 0.6);
-  filter: drop-shadow(0 0 10px rgba(117, 255, 66, 0.85)) drop-shadow(0 0 20px rgba(0, 240, 255, 0.7));
-  animation: lightning-gradient-sweep 2s linear infinite;
+  display: block;
+  text-align: center;
+  border: none;
+  box-shadow: none;
+  filter: drop-shadow(0 0 12px rgba(117, 255, 66, 0.95)) drop-shadow(0 0 28px rgba(0, 240, 255, 0.8)) drop-shadow(0 0 50px rgba(117, 255, 66, 0.45));
+  animation: lightning-text-sweep 2.4s linear infinite, lightning-text-crackle 3.6s ease-in-out infinite;
+  user-select: none;
 }
 
-.raw-landing .lightning-spark-left,
-.raw-landing .lightning-spark-right {
-  font-size: 20px;
-  color: #FFE600;
-  filter: drop-shadow(0 0 8px #FFE600) drop-shadow(0 0 16px #75FF42) drop-shadow(0 0 24px #00F0FF);
-  display: inline-block;
-  animation: bolt-lightning-dance 1.2s ease-in-out infinite alternate;
-}
-.raw-landing .lightning-spark-right {
-  animation-delay: 0.6s;
+@keyframes lightning-text-sweep {
+  0% { background-position: -200% center; }
+  100% { background-position: 200% center; }
 }
 
-/* Electric Arc SVGs */
-.raw-landing .lightning-arc-svg {
-  width: 90%;
-  height: 12px;
-  overflow: visible;
-  pointer-events: none;
-}
-.raw-landing .lightning-arc-svg.top-arc {
-  margin-bottom: -4px;
-}
-.raw-landing .lightning-arc-svg.bottom-arc {
-  margin-top: -4px;
-}
-
-.raw-landing .arc-path {
-  fill: none;
-  stroke: rgba(117, 255, 66, 0.4);
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  filter: drop-shadow(0 0 4px rgba(117, 255, 66, 0.5));
-}
-
-.raw-landing .arc-pulse {
-  stroke-dasharray: 20, 10;
-  animation: arc-flow 1.5s linear infinite;
-}
-
-.raw-landing .arc-flash {
-  fill: none;
-  stroke: #00F0FF;
-  stroke-width: 2.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  opacity: 0;
-  filter: drop-shadow(0 0 8px #FFFFFF) drop-shadow(0 0 14px #00F0FF);
-}
-
-.raw-landing .arc-flash.flash-1 { animation: arc-discharge 2.4s ease-in-out infinite; }
-.raw-landing .arc-flash.flash-2 { animation: arc-discharge 3.1s ease-in-out infinite 0.7s; }
-.raw-landing .arc-flash.flash-3 { animation: arc-discharge 2.8s ease-in-out infinite 1.2s; }
-.raw-landing .arc-flash.flash-4 { animation: arc-discharge 3.5s ease-in-out infinite 0.3s; }
-
-@keyframes lightning-gradient-sweep {
-  0% { background-position: -250% center; }
-  100% { background-position: 250% center; }
-}
-
-@keyframes electric-glow-pulse {
-  0% { opacity: 0.7; transform: scale(0.99); }
-  100% { opacity: 1; transform: scale(1.01); }
-}
-
-@keyframes electric-crackle-flicker {
-  0%, 45%, 49%, 54%, 68%, 73%, 100% {
-    opacity: 0;
-    transform: skewX(0deg) scale(1);
-  }
-  46% {
-    opacity: 0.95;
-    transform: skewX(-4deg) scale(1.02);
-    color: #FFFFFF;
+@keyframes lightning-text-crackle {
+  0%, 46%, 52%, 78%, 84%, 100% {
+    filter: drop-shadow(0 0 10px rgba(117, 255, 66, 0.9)) drop-shadow(0 0 24px rgba(0, 240, 255, 0.75));
+    transform: scale(1);
   }
   48% {
-    opacity: 0.4;
-    transform: skewX(2deg);
+    filter: drop-shadow(0 0 22px #FFFFFF) drop-shadow(0 0 45px #00F0FF) drop-shadow(0 0 75px #75FF42);
+    transform: scale(1.02);
   }
   50% {
-    opacity: 1;
-    transform: skewX(-2deg) scale(1.03);
-    color: #00F0FF;
+    filter: drop-shadow(0 0 8px rgba(117, 255, 66, 0.7));
+    transform: scale(0.99);
   }
-  52% {
-    opacity: 0.3;
+  80% {
+    filter: drop-shadow(0 0 26px #FFE600) drop-shadow(0 0 48px #75FF42) drop-shadow(0 0 80px #00F0FF);
+    transform: scale(1.03);
   }
-  70% {
-    opacity: 0.9;
-    transform: skewX(4deg) scale(1.02);
-    color: #FFE600;
+  82% {
+    filter: drop-shadow(0 0 12px rgba(117, 255, 66, 0.85));
+    transform: scale(1);
   }
-  72% {
-    opacity: 0.2;
-  }
-}
-
-@keyframes lightning-chassis-surge {
-  0%, 100% {
-    border-color: rgba(117, 255, 66, 0.55);
-    box-shadow: 
-      0 0 20px rgba(117, 255, 66, 0.35),
-      0 0 45px rgba(0, 240, 255, 0.2),
-      inset 0 0 16px rgba(117, 255, 66, 0.2);
-  }
-  48% {
-    border-color: rgba(117, 255, 66, 0.55);
-  }
-  50% {
-    border-color: #FFFFFF;
-    box-shadow: 
-      0 0 35px rgba(255, 255, 255, 0.9),
-      0 0 65px rgba(0, 240, 255, 0.8),
-      0 0 90px rgba(117, 255, 66, 0.6),
-      inset 0 0 28px rgba(255, 255, 255, 0.6);
-  }
-  53% {
-    border-color: #00F0FF;
-    box-shadow: 
-      0 0 25px rgba(0, 240, 255, 0.6),
-      0 0 50px rgba(117, 255, 66, 0.4),
-      inset 0 0 20px rgba(0, 240, 255, 0.3);
-  }
-}
-
-@keyframes bolt-lightning-dance {
-  0% { transform: scale(1) rotate(0deg); opacity: 0.85; filter: drop-shadow(0 0 8px #FFE600) drop-shadow(0 0 16px #75FF42); }
-  45% { transform: scale(1.25) rotate(-10deg); opacity: 1; filter: drop-shadow(0 0 14px #FFF) drop-shadow(0 0 24px #00F0FF); }
-  50% { transform: scale(1.4) rotate(10deg); opacity: 1; filter: drop-shadow(0 0 20px #FFF) drop-shadow(0 0 35px #FFE600); }
-  55% { transform: scale(1.15) rotate(-5deg); opacity: 0.95; }
-  100% { transform: scale(0.95) rotate(3deg); opacity: 0.85; }
-}
-
-@keyframes arc-flow {
-  0% { stroke-dashoffset: 0; }
-  100% { stroke-dashoffset: -30; }
-}
-
-@keyframes arc-discharge {
-  0%, 90%, 100% { opacity: 0; stroke-width: 1.5; }
-  92% { opacity: 1; stroke-width: 3; stroke: #FFFFFF; }
-  94% { opacity: 0.6; stroke-width: 2.2; stroke: #00F0FF; }
-  96% { opacity: 0.9; stroke-width: 2.5; stroke: #75FF42; }
-  98% { opacity: 0.2; }
 }
 
 .raw-landing .hero-lead {
