@@ -9,6 +9,7 @@ const envSchema = z.object({
   MONGODB_URI: z.string().default('mongodb://127.0.0.1:27017/bigshot?replicaSet=rs0'),
   APP_ORIGIN: z.string().default('http://localhost:5173'),
   SESSION_SECRET: z.string().default('development-insecure-secret-key-replace-in-production-min-32-chars-long!'),
+  ADMIN_KEY: z.string().min(8, 'Admin key must be at least 8 characters').default('technitude-bigshot-super-admin-secret-key-2026'),
   EVENT_SLUG: z.string().default('technitude-2026'),
   LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error']).default('info'),
   TRUST_PROXY_HOPS: z.coerce.number().default(1),

@@ -30,12 +30,41 @@ export class AuthController {
     }
   }
 
-  static async claimSeat(req, res, next) {
+  static async adminLogin(req, res, next) {
     try {
-      const { roomCode, participantCode, claimSecret } = req.body;
-      const result = await AuthService.claimPlayerSeat({ roomCode, participantCode, claimSecret });
+      const { adminKey, key } = req.body || {};
+      const secretKey = adminKey || key;
+      if (!secretKey || typeof secretKey !== 'string' || !secretKey.trim()) {
+        throw AppError.unauthorized('Admin key is required');
+      }
 
-      // Set secure player cookie
+      const result = await AuthService.loginAdmin({ adminKey: secretKey });
+
+      res.cookie('bs_session', result.token, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'lax',
+        expires: result.expiresAt
+      });
+
+      res.json({
+        data: {
+          token: result.token,
+          expiresAt: result.expiresAt.toISOString(),
+          admin: result.admin
+        },
+        meta: { serverNow: Date.now() }
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  static async playerLogin(req, res, next) {
+    try {
+      const { roomCode, participantCode, claimSecret, entryKey } = req.body;
+      const result = await AuthService.claimPlayerSeat({ roomCode, participantCode, claimSecret, entryKey });
+
       res.cookie('bs_session', result.token, {
         httpOnly: true,
         secure: process.env.NODE_ENV === 'production',
@@ -56,6 +85,10 @@ export class AuthController {
     }
   }
 
+  static async claimSeat(req, res, next) {
+    return AuthController.playerLogin(req, res, next);
+  }
+
   static async getMe(req, res, next) {
     try {
       const user = req.user;
@@ -63,7 +96,7 @@ export class AuthController {
 
       if (user.actorType === ACTOR_TYPES.HOST || user.actorType === ACTOR_TYPES.ADMIN) {
         const organizer = await Organizer.findById(user.actorId).select('-passwordHash');
-        details = organizer;
+        details = organizer || { role: user.actorType };
       } else if (user.actorType === ACTOR_TYPES.PLAYER) {
         const participant = await Participant.findById(user.participantId).select('-privateContact');
         details = participant;
@@ -72,6 +105,7 @@ export class AuthController {
       res.json({
         data: {
           actorType: user.actorType,
+          role: user.actorType,
           actorId: user.actorId,
           eventId: user.eventId,
           gameSessionId: user.gameSessionId,

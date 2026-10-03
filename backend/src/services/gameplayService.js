@@ -29,6 +29,7 @@ import {
 } from '../game/engine.js';
 import { AppError } from '../errors/AppError.js';
 import { hashPayload } from '../utils/crypto.js';
+import { QuestionAssignmentService } from './questionAssignmentService.js';
 import { withTransaction } from '../config/db.js';
 import { logger } from '../utils/logger.js';
 
@@ -569,10 +570,17 @@ export class GameplayService {
       }
 
       const nextRoundNumber = session.currentRoundNumber + 1;
-      const nextQuestion = session.questionSnapshot.primaryQuestions[nextRoundNumber - 1];
-      if (!nextQuestion) {
-        throw AppError.internalError(`Question ${nextRoundNumber} missing in frozen snapshot`);
-      }
+      const participantIds = session.seats.map(s => String(s.participantId));
+
+      // Assign question for the 6-player group for next round
+      const nextQuestion = await QuestionAssignmentService.assignQuestionForGroup({
+        groupId: String(session._id),
+        sessionId: session._id,
+        participantIds,
+        roundNumber: nextRoundNumber,
+        eventId: session.eventId,
+        mongoSession
+      });
 
       const now = new Date();
       const deadlineAt = new Date(now.getTime() + session.ruleSnapshot.answerDurationMs);

@@ -173,10 +173,27 @@ export const createSessionSchema = z.object({
   return data.participantIds.includes(data.bigShotParticipantId);
 }, { message: 'Big Shot must be one of the 6 selected participants' });
 
-// Auth Login
+// Auth Login (Organizer / Host)
 export const loginSchema = z.object({
   email: z.string().email().transform(val => val.trim().toLowerCase()),
   password: z.string().min(6, 'Password must be at least 6 characters')
+});
+
+// Admin Login (Admin Key)
+export const adminLoginSchema = z.object({
+  adminKey: z.string({ required_error: 'Admin key is required' })
+    .min(1, 'Admin key cannot be empty')
+    .transform(val => val.trim())
+});
+
+// Player Login / Seat Claim
+export const playerLoginSchema = z.object({
+  roomCode: roomCodeSchema,
+  participantCode: participantCodeSchema,
+  claimSecret: claimSecretSchema.optional(),
+  entryKey: claimSecretSchema.optional()
+}).refine(data => Boolean(data.claimSecret || data.entryKey), {
+  message: 'Claim secret or entry key is required'
 });
 
 export const updateQuestionSchema = z.object({

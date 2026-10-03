@@ -1,11 +1,66 @@
 import bcrypt from 'bcryptjs';
 import { Organizer, AuthSession, Participant, GameSession, SeatClaim, Event } from '../models/index.js';
 import { ACTOR_TYPES } from '../config/constants.js';
+import { config } from '../config/env.js';
 import { AppError } from '../errors/AppError.js';
 import { sha256, generateSecureToken, timingSafeEqual } from '../utils/crypto.js';
 import { logger } from '../utils/logger.js';
 
 export class AuthService {
+  /**
+   * Dedicated Admin Login using the Admin Key environment variable.
+   * Compares the key securely in constant time.
+   */
+  static async loginAdmin({ adminKey }) {
+    if (!adminKey || typeof adminKey !== 'string' || !adminKey.trim()) {
+      throw AppError.unauthorized('Admin key is required');
+    }
+
+    if (!config.ADMIN_KEY) {
+      throw AppError.unauthorized('Admin key configuration is missing');
+    }
+
+    const matches = timingSafeEqual(adminKey.trim(), config.ADMIN_KEY.trim());
+    if (!matches) {
+      throw AppError.unauthorized('Invalid admin key');
+    }
+
+    // Associate session with active event and admin identity
+    const event = await Event.findOne({ status: 'ACTIVE' }) || await Event.findOne();
+    const adminOrganizer = await Organizer.findOne({ role: ACTOR_TYPES.ADMIN, enabled: true });
+    const actorId = adminOrganizer ? adminOrganizer._id : (event ? event._id : 'system-admin');
+
+    const token = generateSecureToken(32);
+    const tokenHash = sha256(token);
+    const expiresAt = new Date(Date.now() + 12 * 60 * 60 * 1000); // 12 hours
+
+    await AuthSession.create({
+      tokenHash,
+      actorType: ACTOR_TYPES.ADMIN,
+      actorId,
+      eventId: event ? event._id : null,
+      generation: adminOrganizer?.credentialVersion || 1,
+      expiresAt
+    });
+
+    // Log safely without leaking the admin key
+    logger.info('Admin authenticated successfully via Admin Key', {
+      role: ACTOR_TYPES.ADMIN,
+      eventId: event?._id
+    });
+
+    return {
+      token,
+      expiresAt,
+      admin: {
+        id: String(actorId),
+        role: ACTOR_TYPES.ADMIN,
+        eventId: event ? String(event._id) : null,
+        eventSlug: event?.slug || null
+      }
+    };
+  }
+
   /**
    * Logs in a host or admin organizer.
    */
@@ -65,9 +120,14 @@ export class AuthService {
   }
 
   /**
-   * Claims a player seat using roomCode + participantCode + claimSecret.
+   * Claims a player seat using roomCode + participantCode + claimSecret/entryKey.
    */
-  static async claimPlayerSeat({ roomCode, participantCode, claimSecret }) {
+  static async claimPlayerSeat({ roomCode, participantCode, claimSecret, entryKey }) {
+    const rawSecret = (claimSecret || entryKey || '').trim();
+    if (!roomCode || !participantCode || !rawSecret) {
+      throw AppError.invalidCredential('Room code, participant code, and secret key are required');
+    }
+
     const session = await GameSession.findOne({ publicCode: roomCode.trim().toUpperCase() });
     if (!session) {
       throw AppError.invalidCredential('Room not found');
@@ -90,7 +150,7 @@ export class AuthService {
     }
 
     // Find active SeatClaim
-    const claimSecretHash = sha256(claimSecret.trim());
+    const claimSecretHash = sha256(rawSecret);
     const seatClaim = await SeatClaim.findOne({
       sessionId: session._id,
       participantId: participant._id,
@@ -144,7 +204,8 @@ export class AuthService {
         sessionId: String(session._id),
         roomCode: session.publicCode,
         eventId: String(session.eventId),
-        isBigShot: String(participant._id) === String(session.bigShotParticipantId)
+        isBigShot: String(participant._id) === String(session.bigShotParticipantId),
+        role: ACTOR_TYPES.PLAYER
       }
     };
   }

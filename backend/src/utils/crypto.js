@@ -35,6 +35,7 @@ export function generateRoomCode(length = 6) {
 
 /**
  * Constant-time comparison to prevent timing attacks.
+ * Uses SHA-256 digests to ensure fixed-length buffers for comparison.
  * @param {string} a 
  * @param {string} b 
  * @returns {boolean}
@@ -43,12 +44,9 @@ export function timingSafeEqual(a, b) {
   if (typeof a !== 'string' || typeof b !== 'string') {
     return false;
   }
-  const bufA = Buffer.from(a);
-  const bufB = Buffer.from(b);
-  if (bufA.length !== bufB.length) {
-    return false;
-  }
-  return crypto.timingSafeEqual(bufA, bufB);
+  const hashA = crypto.createHash('sha256').update(a).digest();
+  const hashB = crypto.createHash('sha256').update(b).digest();
+  return crypto.timingSafeEqual(hashA, hashB);
 }
 
 /**

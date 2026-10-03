@@ -4,6 +4,7 @@ import { PHASES, GAME_RULES, ROUND_ATTEMPT_STATUS, ACTOR_TYPES } from '../config
 import { AppError } from '../errors/AppError.js';
 import { generateRoomCode, generateSecureToken, sha256 } from '../utils/crypto.js';
 import { QuestionService } from './questionService.js';
+import { QuestionAssignmentService } from './questionAssignmentService.js';
 import { withTransaction } from '../config/db.js';
 import { logger } from '../utils/logger.js';
 
@@ -287,11 +288,16 @@ export class SessionService {
         throw AppError.invalidInput('Session does not have exactly 6 seats');
       }
 
-      // Initialize round 1
-      const round1Question = session.questionSnapshot.primaryQuestions[0];
-      if (!round1Question) {
-        throw AppError.internalError('Question 1 missing in frozen snapshot');
-      }
+      // Assign Round 1 question for the 6-player group
+      const participantIds = session.seats.map(s => String(s.participantId));
+      const round1Question = await QuestionAssignmentService.assignQuestionForGroup({
+        groupId: String(session._id),
+        sessionId: session._id,
+        participantIds,
+        roundNumber: 1,
+        eventId: session.eventId,
+        mongoSession
+      });
 
       const now = new Date();
       const deadlineAt = new Date(now.getTime() + session.ruleSnapshot.answerDurationMs);

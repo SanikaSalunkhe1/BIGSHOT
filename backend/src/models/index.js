@@ -251,6 +251,28 @@ const awardResolutionSchema = new Schema({
   createdAt: { type: Date, default: Date.now }
 }, { timestamps: false });
 
+// 17. GroupQuestionHistory
+const groupQuestionHistorySchema = new Schema({
+  groupId: { type: String, required: true, index: true },
+  sessionId: { type: Schema.Types.ObjectId, ref: 'GameSession', index: true },
+  participantIds: [{ type: Schema.Types.ObjectId, ref: 'Participant' }],
+  usedQuestionVersionIds: [{ type: Schema.Types.ObjectId, ref: 'QuestionVersion' }],
+  usedQuestionIds: [{ type: String }],
+  cycleNumber: { type: Number, default: 1 },
+  roundAssignments: [{
+    roundNumber: { type: Number, required: true },
+    questionVersionId: { type: Schema.Types.ObjectId, ref: 'QuestionVersion', required: true },
+    questionId: { type: String, required: true },
+    prompt: { type: String },
+    options: [{ id: String, text: String }],
+    correctOptionId: String,
+    explanation: String,
+    assignedAt: { type: Date, default: Date.now }
+  }]
+}, { timestamps: true });
+
+groupQuestionHistorySchema.index({ groupId: 1, cycleNumber: 1 });
+
 export const Event = mongoose.models.Event || mongoose.model('Event', eventSchema);
 export const Organizer = mongoose.models.Organizer || mongoose.model('Organizer', organizerSchema);
 export const AuthSession = mongoose.models.AuthSession || mongoose.model('AuthSession', authSessionSchema);
@@ -267,3 +289,4 @@ export const Outbox = mongoose.models.Outbox || mongoose.model('Outbox', outboxS
 export const AuditEvent = mongoose.models.AuditEvent || mongoose.model('AuditEvent', auditEventSchema);
 export const SeatClaim = mongoose.models.SeatClaim || mongoose.model('SeatClaim', seatClaimSchema);
 export const AwardResolution = mongoose.models.AwardResolution || mongoose.model('AwardResolution', awardResolutionSchema);
+export const GroupQuestionHistory = mongoose.models.GroupQuestionHistory || mongoose.model('GroupQuestionHistory', groupQuestionHistorySchema);

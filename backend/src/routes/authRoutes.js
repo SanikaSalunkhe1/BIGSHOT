@@ -8,5 +8,8 @@ import { loginLimiter } from '../middleware/rateLimiter.js';
 export const authRoutes = Router();
 
 authRoutes.post('/login', loginLimiter, validateBody(loginSchema), AuthController.login);
+authRoutes.post('/admin-login', loginLimiter, AuthController.adminLogin);
+authRoutes.post('/admin', loginLimiter, AuthController.adminLogin);
+authRoutes.post('/player-login', AuthController.playerLogin);
 authRoutes.get('/me', requireAuth, AuthController.getMe);
 authRoutes.post('/logout', requireAuth, AuthController.logout);
