@@ -4,6 +4,38 @@ import LandingFxCanvas from './LandingFxCanvas';
 import { soundFx } from '../../lib/soundFx';
 import './Landing.css';
 
+function LightningThemedTitle({ className = "" }) {
+  return (
+    <div className={`lightning-title-wrap ${className}`}>
+      {/* Top Electric Arc SVG */}
+      <svg className="lightning-arc-svg top-arc" viewBox="0 0 320 20" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0,10 L35,10 L45,2 L55,17 L65,5 L75,15 L85,3 L98,10 L220,10 L232,2 L242,17 L252,5 L262,15 L272,3 L285,10 L320,10" className="arc-path arc-pulse" />
+        <path d="M35,10 L45,2 L55,17 L65,5 L75,15 L85,3 L98,10" className="arc-flash flash-1" />
+        <path d="M220,10 L232,2 L242,17 L252,5 L262,15 L272,3 L285,10" className="arc-flash flash-2" />
+      </svg>
+
+      <div className="lightning-title-inner">
+        <span className="lightning-spark-left">⚡</span>
+        
+        <div className="lightning-text-container" data-text="THE CYBER ROULETTE">
+          <span className="lightning-glow-layer" aria-hidden="true">THE CYBER ROULETTE</span>
+          <span className="lightning-crackle-layer" aria-hidden="true">THE CYBER ROULETTE</span>
+          <span className="lightning-core-text">THE CYBER ROULETTE</span>
+        </div>
+
+        <span className="lightning-spark-right">⚡</span>
+      </div>
+
+      {/* Bottom Electric Arc SVG */}
+      <svg className="lightning-arc-svg bottom-arc" viewBox="0 0 320 20" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0,10 L50,10 L60,18 L70,3 L80,17 L90,4 L100,16 L112,10 L205,10 L215,18 L225,3 L235,17 L245,4 L255,16 L268,10 L320,10" className="arc-path arc-pulse" />
+        <path d="M50,10 L60,18 L70,3 L80,17 L90,4 L100,16 L112,10" className="arc-flash flash-3" />
+        <path d="M205,10 L215,18 L225,3 L235,17 L245,4 L255,16 L268,10" className="arc-flash flash-4" />
+      </svg>
+    </div>
+  );
+}
+
 export default function Landing() {
   const [introState, setIntroState] = useState(() => {
     return sessionStorage.getItem('bigshot_intro_seen') === 'true' ? 'finished' : 'idle';
@@ -131,11 +163,7 @@ export default function Landing() {
             </div>
             
             <h1 className="t1 glitch-text" data-text="BIGSHOT">BIGSHOT</h1>
-            <h2 className="t2">
-              <span className="lightning-bolt-icon">⚡</span>
-              <span className="t2-text">THE CYBER ROULETTE</span>
-              <span className="lightning-bolt-icon">⚡</span>
-            </h2>
+            <LightningThemedTitle className="splash-title" />
             
             <p className="sp-desc">
               High-stakes elimination arena. 6 Contenders. 5 Rounds. 1 Bigshot.
@@ -224,11 +252,7 @@ export default function Landing() {
           </div>
 
           <h1 className="t1">BIGSHOT</h1>
-          <h2 className="t2">
-            <span className="lightning-bolt-icon">⚡</span>
-            <span className="t2-text">THE CYBER ROULETTE</span>
-            <span className="lightning-bolt-icon">⚡</span>
-          </h2>
+          <LightningThemedTitle className="hero-title" />
           
           <p className="hero-lead">
             Six players. Five questions. Five lives each. One Bigshot in the cyber roulette elimination arena.
