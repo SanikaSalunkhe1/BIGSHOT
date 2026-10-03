@@ -1,6 +1,6 @@
 import bcrypt from 'bcryptjs';
 import { Organizer, AuthSession, Participant, GameSession, SeatClaim, Event } from '../models/index.js';
-import { ACTOR_TYPES } from '../config/constants.js';
+import { ACTOR_TYPES, PHASES } from '../config/constants.js';
 import { AppError } from '../errors/AppError.js';
 import { sha256, generateSecureToken, timingSafeEqual } from '../utils/crypto.js';
 import { logger } from '../utils/logger.js';
@@ -71,6 +71,10 @@ export class AuthService {
     const session = await GameSession.findOne({ publicCode: roomCode.trim().toUpperCase() });
     if (!session) {
       throw AppError.invalidCredential('Room not found');
+    }
+
+    if (session.phase === PHASES.CANCELLED) {
+      throw AppError.phaseConflict('Cannot join a cancelled session');
     }
 
     const normalizedCode = participantCode.trim().toUpperCase();
