@@ -144,21 +144,24 @@ export default function SessionControl() {
           <Card>
             <SectionHeader title="Live Roster" />
             <div className="flex flex-col">
-              {session.seats.map((seat, idx) => {
+              {session.seats.map((seat) => {
                 const isBigShot = seat.participantId === session.bigShotParticipantId;
                 return (
                   <div key={seat.participantId} className="flex justify-between items-center p-4 border-b border-white/10 last:border-0">
                     <div>
                       <div className="font-semibold flex items-center gap-2">
-                        {seat.participantCode}
-                        {isBigShot && <span className="px-1.5 py-0.5 rounded bg-warning/20 text-warning text-[10px] uppercase">Big Shot</span>}
+                        <span>{seat.participantCode}</span>
+                        {seat.displayNameSnapshot && (
+                          <span className="text-xs text-secondary">({seat.displayNameSnapshot})</span>
+                        )}
+                        {isBigShot && <span className="px-1.5 py-0.5 rounded bg-warning/20 text-warning text-[10px] uppercase font-bold">Big Shot</span>}
                       </div>
-                      <div className="text-xs text-muted mt-1">
-                        {seat.ready ? <span className="text-success">Ready</span> : <span>Waiting</span>}
+                      <div className="text-xs text-muted mt-1 flex items-center gap-2">
+                        {seat.ready ? <span className="text-success font-medium">Ready</span> : <span className="text-muted">Waiting</span>}
                       </div>
                     </div>
-                    <div className="text-right">
-                      <div className="font-mono text-xl font-bold">{seat.lives} <span className="text-danger text-sm">♥</span></div>
+                    <div className="text-right flex items-center gap-3">
+                      <div className="font-mono text-xl font-bold">{seat.currentLives ?? seat.lives ?? 5} <span className="text-danger text-sm">♥</span></div>
                     </div>
                   </div>
                 );

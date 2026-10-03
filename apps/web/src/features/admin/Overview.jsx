@@ -7,7 +7,7 @@ import Button from '../../components/ui/Button';
 import LoadingState from '../../components/ui/LoadingState';
 import ErrorState from '../../components/ui/ErrorState';
 import EmptyState from '../../components/ui/EmptyState';
-import { fetchOverviewData } from '../../lib/api/admin';
+import { fetchOverviewData, cancelSession } from '../../lib/api/admin';
 
 // ─── Phase display helpers ──────────────────────────────────────────
 const PHASE_CONFIG = {
@@ -90,6 +90,21 @@ export default function Overview() {
       isMounted = false;
     };
   }, []);
+
+  const handleCancelSession = async (session) => {
+    if (!confirm(`Are you sure you want to cancel Room ${session.roomCode}? All participants will be released back to the waiting pool.`)) {
+      return;
+    }
+    try {
+      await cancelSession(session.id, {
+        reason: 'Host cancelled from overview',
+        expectedVersion: session.stateVersion || 1
+      });
+      loadOverview();
+    } catch (err) {
+      alert(err.message || 'Failed to cancel session');
+    }
+  };
 
   // ── Loading ─────────────────────────────────────────────────────
   if (viewState === 'loading') {
@@ -215,11 +230,20 @@ export default function Overview() {
                         )}
                       </td>
                       <td className="min-h-[60px] px-[16px] py-[12px] text-right">
-                        <Link to={`/admin/sessions/${session.id}`}>
-                          <Button variant="ghost" className="text-[14px] min-h-[40px] px-[12px]">
-                            Open
+                        <div className="flex items-center justify-end gap-2">
+                          <Link to={`/admin/sessions/${session.id}`}>
+                            <Button variant="ghost" className="text-[14px] min-h-[36px] px-[12px]">
+                              Open
+                            </Button>
+                          </Link>
+                          <Button
+                            variant="danger"
+                            onClick={() => handleCancelSession(session)}
+                            className="text-[12px] min-h-[36px] px-[10px] bg-danger/10 text-danger hover:bg-danger/20 border-danger/30"
+                          >
+                            Cancel
                           </Button>
-                        </Link>
+                        </div>
                       </td>
                     </tr>
                   ))}

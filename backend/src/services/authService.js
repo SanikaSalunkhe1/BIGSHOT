@@ -90,18 +90,26 @@ export class AuthService {
     }
 
     // Find active SeatClaim
-    const claimSecretHash = sha256(claimSecret.trim());
-    const seatClaim = await SeatClaim.findOne({
-      sessionId: session._id,
-      participantId: participant._id,
-      claimSecretHash
-    });
-
-    if (!seatClaim) {
-      throw AppError.invalidCredential('Invalid claim secret');
+    let seatClaim;
+    if (claimSecret && claimSecret.trim()) {
+      const claimSecretHash = sha256(claimSecret.trim());
+      seatClaim = await SeatClaim.findOne({
+        sessionId: session._id,
+        participantId: participant._id,
+        claimSecretHash
+      });
+      if (!seatClaim) {
+        throw AppError.invalidCredential('Invalid claim secret');
+      }
+    } else {
+      // Direct join with Room Code + Participant Code
+      seatClaim = await SeatClaim.findOne({
+        sessionId: session._id,
+        participantId: participant._id
+      }).sort({ createdAt: -1 });
     }
 
-    if (seatClaim.expiresAt < new Date()) {
+    if (seatClaim && seatClaim.expiresAt < new Date()) {
       throw AppError.invalidCredential('Claim secret has expired');
     }
 
@@ -125,8 +133,10 @@ export class AuthService {
     });
 
     // Mark claim consumed
-    seatClaim.consumedAt = new Date();
-    await seatClaim.save();
+    if (seatClaim) {
+      seatClaim.consumedAt = new Date();
+      await seatClaim.save();
+    }
 
     logger.info('Player claimed seat', {
       participantId: participant._id,

@@ -109,6 +109,7 @@ export default function NewSession() {
         playerCount: 6,
         bigShotName: selectedPlayers.find((p) => p.id === bigShotId)?.name,
         questionSetName: selectedQuestionSet?.name,
+        seatSecrets: result.seatSecrets || [],
       });
     } catch (err) {
       let msg = err.message || 'Failed to create session. Please try again.';
@@ -431,13 +432,13 @@ export default function NewSession() {
             </div>
 
             <div className="mt-4 p-3 bg-panel border border-border-control rounded">
-              <h4 className="text-xs font-semibold uppercase tracking-wider text-muted mb-2">Participant Entry Keys</h4>
-              <p className="text-xs text-secondary mb-3">Distribute these keys to players. They are only shown once!</p>
+              <h4 className="text-xs font-semibold uppercase tracking-wider text-muted mb-2">Assigned PC Roster</h4>
+              <p className="text-xs text-secondary mb-3">Participants can join using the Room Code and their Participant Code.</p>
               <div className="space-y-1 max-h-[150px] overflow-y-auto pr-2">
                 {createdRoom.seatSecrets?.map(secret => (
                   <div key={secret.participantCode} className="flex justify-between items-center bg-raised p-2 rounded text-sm">
-                    <span className="font-mono text-muted">{secret.participantCode}</span>
-                    <span className="font-mono font-semibold text-primary">{secret.rawSecret}</span>
+                    <span className="font-mono text-accent font-semibold">{secret.participantCode}</span>
+                    <span className="font-sans font-medium text-primary">{secret.displayName || 'Player'}</span>
                   </div>
                 ))}
               </div>
