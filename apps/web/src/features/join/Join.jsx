@@ -99,8 +99,13 @@ export default function Join() {
         <div className="relative group rounded-2xl p-[1px] bg-gradient-to-br from-accent/50 via-border-subtle to-accent/10 shadow-[0_20px_50px_rgba(0,0,0,0.5)] transition-all duration-500 hover:shadow-[0_20px_50px_rgba(141,223,122,0.15)]">
           <Card className="w-full relative bg-panel/90 backdrop-blur-xl border-none p-8 flex flex-col gap-6 rounded-2xl">
             <div className="text-center">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 mb-3 rounded-full bg-accent/10 border border-accent/40 text-accent text-xs font-mono font-bold tracking-widest shadow-[0_0_12px_rgba(141,223,122,0.25)]">
+                <span className="text-[#FFE600] animate-pulse">⚡</span>
+                THE CYBER ROULETTE
+                <span className="text-[#FFE600] animate-pulse">⚡</span>
+              </div>
               <h1 className="text-3xl font-display font-bold text-primary tracking-tight">Enter your assigned room</h1>
-              <p className="text-secondary mt-2">Enter the Room Code and your Participant Code to join.</p>
+              <p className="text-secondary mt-1">Enter the Room Code and your Participant Code to join.</p>
             </div>
 
             {error && (

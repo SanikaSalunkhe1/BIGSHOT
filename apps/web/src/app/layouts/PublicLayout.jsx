@@ -65,7 +65,10 @@ export default function PublicLayout() {
         >
           <span className="text-accent drop-shadow-[0_0_8px_rgba(120,194,108,0.35)]">BIGSHOT</span>
           <span className="text-secondary font-medium">·</span>
-          <span className="tracking-widest text-xs md:text-sm text-muted">THE CYBER ROULETTE</span>
+          <span className="tracking-widest text-[11px] md:text-xs font-mono font-bold px-2 py-0.5 rounded-full bg-accent/10 border border-accent/40 text-accent flex items-center gap-1 shadow-[0_0_10px_rgba(141,223,122,0.2)]">
+            <span className="text-[#FFE600] text-[10px]">⚡</span>
+            THE CYBER ROULETTE
+          </span>
         </button>
 
         <div className="flex items-center gap-3 md:gap-5">
