@@ -325,48 +325,100 @@
   letter-spacing: 0.35em;
 }
 
+.raw-landing .brand-tag {
+  font-family: 'Orbitron', monospace;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  color: #FFFFFF;
+  border: 1px solid rgba(141, 223, 122, 0.5);
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(14, 22, 17, 0.8), rgba(78, 242, 187, 0.15), rgba(14, 22, 17, 0.8));
+  box-shadow: 0 0 10px rgba(141, 223, 122, 0.35), inset 0 0 8px rgba(78, 242, 187, 0.2);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: all 0.3s ease;
+}
+
+.raw-landing .brand-tag:hover {
+  border-color: #A3F9D8;
+  box-shadow: 0 0 16px rgba(78, 242, 187, 0.7), inset 0 0 12px rgba(141, 223, 122, 0.4);
+  color: #A3F9D8;
+}
+
 .raw-landing .t1 {
-  font-family: 'Orbitron', sans-serif;
+  font-family: 'Orbitron', 'Russo One', sans-serif;
   font-weight: 900;
-  font-size: clamp(44px, 8.5vw, 84px);
-  letter-spacing: 0.06em;
+  font-size: clamp(48px, 8.5vw, 86px);
+  letter-spacing: 0.07em;
   line-height: 1.05;
-  background: linear-gradient(180deg, #FFFFFF 0%, #D4E2D7 60%, #8D9F92 100%);
+  background: linear-gradient(180deg, #FFFFFF 0%, #D4EADB 50%, #8DDF7A 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 0 28px rgba(141, 223, 122, 0.35));
+  filter: drop-shadow(0 0 14px rgba(141, 223, 122, 0.3));
+  -webkit-text-stroke: 0.5px rgba(255, 255, 255, 0.2);
   margin: 0;
 }
 
-.raw-landing .t2 {
-  font-family: 'Orbitron', 'Rajdhani', sans-serif;
-  font-style: normal;
-  font-weight: 800;
-  font-size: clamp(15px, 2.8vw, 24px);
-  letter-spacing: 0.32em;
+/* ⚡ FREE-STANDING BALANCED LIGHTNING TYPOGRAPHY ⚡ */
+.raw-landing .cyber-roulette-lightning {
+  font-family: 'Faster One', 'Rubik Glitch', 'Audiowide', sans-serif;
+  font-weight: 400;
+  font-size: clamp(20px, 4vw, 36px);
+  letter-spacing: 0.15em;
   text-transform: uppercase;
-  margin-top: 14px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  padding: 6px 22px;
-  background: linear-gradient(90deg, transparent 0%, rgba(120, 194, 108, 0.08) 25%, rgba(120, 194, 108, 0.08) 75%, transparent 100%);
-  border-top: 1px solid rgba(120, 194, 108, 0.22);
-  border-bottom: 1px solid rgba(120, 194, 108, 0.22);
-  color: var(--g);
-  background-clip: padding-box;
-  text-shadow: 0 0 14px rgba(120, 194, 108, 0.4);
+  margin: 14px auto 0;
+  padding: 0;
+  background: linear-gradient(
+    90deg, 
+    #75E060 0%, 
+    #C8F7DF 30%, 
+    #4EF2BB 50%, 
+    #C8F7DF 70%, 
+    #75E060 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  display: block;
+  text-align: center;
+  border: none;
+  box-shadow: none;
+  filter: drop-shadow(0 0 6px rgba(117, 255, 66, 0.45)) drop-shadow(0 0 16px rgba(78, 242, 187, 0.3));
+  animation: lightning-text-sweep 3s linear infinite, lightning-text-crackle 4s ease-in-out infinite;
+  user-select: none;
 }
 
-.raw-landing .t2::before,
-.raw-landing .t2::after {
-  content: '❖';
-  font-size: 10px;
-  color: var(--neon);
-  opacity: 0.8;
-  filter: drop-shadow(0 0 4px var(--neon));
+@keyframes lightning-text-sweep {
+  0% { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+
+@keyframes lightning-text-crackle {
+  0%, 46%, 52%, 78%, 84%, 100% {
+    filter: drop-shadow(0 0 6px rgba(117, 255, 66, 0.45)) drop-shadow(0 0 16px rgba(78, 242, 187, 0.3));
+    transform: scale(1);
+  }
+  48% {
+    filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.7)) drop-shadow(0 0 22px rgba(78, 242, 187, 0.5));
+    transform: scale(1.01);
+  }
+  50% {
+    filter: drop-shadow(0 0 5px rgba(117, 255, 66, 0.35));
+    transform: scale(0.995);
+  }
+  80% {
+    filter: drop-shadow(0 0 14px rgba(141, 223, 122, 0.6)) drop-shadow(0 0 24px rgba(78, 242, 187, 0.45));
+    transform: scale(1.015);
+  }
+  82% {
+    filter: drop-shadow(0 0 6px rgba(117, 255, 66, 0.4));
+    transform: scale(1);
+  }
 }
 
 .raw-landing .hero-lead {
@@ -712,7 +764,8 @@
 .raw-landing .sp-in {
   position: relative;
   z-index: 2;
-  max-width: 580px;
+  max-width: 680px;
+  padding: 0 16px;
 }
 
 .raw-landing .sp-eyebrow-box {

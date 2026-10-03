@@ -7,7 +7,7 @@ let replSet = null;
 export async function setupTestDatabase() {
   if (!replSet) {
     replSet = await MongoMemoryReplSet.create({
-      replSet: { count: 1, storageEngine: 'wiredTiger' }
+      replSet: { count: 1 }
     });
   }
 
@@ -18,7 +18,18 @@ export async function setupTestDatabase() {
 }
 
 export async function teardownTestDatabase() {
-  // Keep connection open or clean up in globalTeardown
+  try {
+    if (mongoose.connection.readyState !== 0) {
+      await mongoose.disconnect();
+    }
+  } catch {}
+
+  try {
+    if (replSet) {
+      await replSet.stop();
+      replSet = null;
+    }
+  } catch {}
 }
 
 export async function clearDatabase() {

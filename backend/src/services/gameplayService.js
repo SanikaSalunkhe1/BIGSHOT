@@ -25,7 +25,9 @@ import {
   hasIncorrectEligibleTarget,
   calculateSettlement,
   applyLifeDeltas,
-  assertGameInvariants
+  assertGameInvariants,
+  validateSeatMembership,
+  validateGuessTarget
 } from '../game/engine.js';
 import { AppError } from '../errors/AppError.js';
 import { hashPayload } from '../utils/crypto.js';
@@ -380,6 +382,17 @@ export class GameplayService {
         throw AppError.forbidden('Only the Big Shot may submit a guess');
       }
 
+      // Server-side seat/target validation: runs against authoritative session seats.
+      // Never trust the client-provided targetParticipantId — validate it exists as
+      // a session seat, is not a self-target, and has lives > 0 before any settlement.
+      if (targetParticipantId) {
+        validateGuessTarget({
+          seats: session.seats,
+          bigShotParticipantId: session.bigShotParticipantId,
+          targetParticipantId
+        });
+      }
+
       // Load all round responses
       const responses = await Response.find({
         sessionId: session._id,
@@ -432,6 +445,26 @@ export class GameplayService {
         result: resultPayload,
         expiresAt: new Date(Date.now() + 48 * 60 * 60 * 1000)
       }).save({ session: mongoSession });
+
+      // Audit proxy guess if performed by host/admin on behalf of Big Shot
+      if (proxyReason) {
+        await AuditEvent.create([{
+          eventId: session.eventId,
+          sessionId: session._id,
+          actorId: actorIdStr,
+          action: 'PROXY_GUESS',
+          reason: proxyReason,
+          commandId,
+          beforeVersion: session.stateVersion,
+          afterVersion: session.stateVersion + 1,
+          timestamp: new Date(),
+          metadata: {
+            bigShotParticipantId: String(session.bigShotParticipantId),
+            targetParticipantId: settlement.targetParticipantId,
+            outcome: settlement.outcome
+          }
+        }], { session: mongoSession });
+      }
 
       if (session.currentRoundNumber >= GAME_RULES.TOTAL_ROUNDS) {
         await GameplayService.completeSessionInternal(session, mongoSession);

@@ -4,8 +4,19 @@ export class AuditService {
   /**
    * Logs an append-only audit event.
    */
-  static async log({ eventId, sessionId = null, actorId, action, reason = null, beforeVersion = null, afterVersion = null, commandId = null, metadata = {} }) {
-    return await AuditEvent.create({
+  static async log({
+    eventId,
+    sessionId = null,
+    actorId,
+    action,
+    reason = null,
+    beforeVersion = null,
+    afterVersion = null,
+    commandId = null,
+    metadata = {},
+    session = null
+  }) {
+    const doc = {
       eventId,
       sessionId,
       actorId: String(actorId),
@@ -16,7 +27,13 @@ export class AuditService {
       commandId,
       timestamp: new Date(),
       metadata
-    });
+    };
+
+    if (session) {
+      const docs = await AuditEvent.create([doc], { session });
+      return docs[0];
+    }
+    return await AuditEvent.create(doc);
   }
 
   /**

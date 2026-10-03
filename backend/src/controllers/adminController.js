@@ -21,6 +21,18 @@ import { AppError } from '../errors/AppError.js';
 
 export class AdminController {
   // Participants
+  static async getNextParticipantCode(req, res, next) {
+    try {
+      const code = await ParticipantService.getNextParticipantCode(req.query.eventId || req.user.eventId);
+      res.json({
+        data: { nextCode: code },
+        meta: { serverNow: Date.now() }
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
   static async searchParticipants(req, res, next) {
     try {
       const { q, waitingOnly, limit, cursor, eventId } = req.query;

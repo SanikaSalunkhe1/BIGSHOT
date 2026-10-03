@@ -105,6 +105,65 @@ export function calculateResumedDeadline(resumedAt, remainingDurationMs) {
 }
 
 /**
+ * Validates that a participantId exists as a seat in the session.
+ * Throws AppError.forbidden if the participant is not a seat in this session.
+ * Pure: no I/O.
+ * @param {Array<{participantId: string}>} seats - Session seats
+ * @param {string} participantId - ID to verify
+ * @returns {Object} The matching seat object
+ */
+export function validateSeatMembership(seats, participantId) {
+  const pidStr = String(participantId);
+  const seat = seats.find(s => String(s.participantId) === pidStr);
+  if (!seat) {
+    throw AppError.forbidden(
+      `Participant ${pidStr} is not a seat in this session`
+    );
+  }
+  return seat;
+}
+
+/**
+ * Validates a Big Shot guess target with ordered, distinct error messages.
+ * Order of checks: session membership → self-target → zero-life (eliminated).
+ * Throws AppError.invalidTarget for any invalid case.
+ * Pure: no I/O.
+ * @param {Object} params
+ * @param {Array<{participantId: string, currentLives: number}>} params.seats - Session seats
+ * @param {string} params.bigShotParticipantId - Big Shot's participant ID
+ * @param {string} params.targetParticipantId - Proposed target participant ID
+ * @returns {Object} The matching target seat object
+ */
+export function validateGuessTarget({ seats, bigShotParticipantId, targetParticipantId }) {
+  const targetStr = String(targetParticipantId);
+  const bigShotStr = String(bigShotParticipantId);
+
+  // 1. Target must exist as a seat in this session
+  const targetSeat = seats.find(s => String(s.participantId) === targetStr);
+  if (!targetSeat) {
+    throw AppError.invalidTarget(
+      `Target ${targetStr} is not a participant in this session`
+    );
+  }
+
+  // 2. Big Shot may not target themselves (self-targeting is prohibited)
+  if (targetStr === bigShotStr) {
+    throw AppError.invalidTarget(
+      'Big Shot may not target their own seat'
+    );
+  }
+
+  // 3. Target must have lives > 0 (zero-life / eliminated players are ineligible)
+  if (targetSeat.currentLives <= 0) {
+    throw AppError.invalidTarget(
+      `Target ${targetStr} has zero lives and cannot be selected`
+    );
+  }
+
+  return targetSeat;
+}
+
+/**
  * Identifies eligible target seats for the Big Shot guess.
  * Eligible: seat != Big Shot AND currentLives > 0.
  * Does NOT filter by correctness (correctness is hidden).

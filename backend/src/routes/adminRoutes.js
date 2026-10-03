@@ -28,6 +28,7 @@ export const adminRoutes = Router();
 adminRoutes.use(requireAuth, requireHost);
 
 // Participants
+adminRoutes.get('/participants/next-code', AdminController.getNextParticipantCode);
 adminRoutes.get('/participants', AdminController.searchParticipants);
 adminRoutes.get('/participants/:id', AdminController.getParticipantById);
 adminRoutes.post('/participants', validateBody(registerParticipantSchema), AdminController.createParticipant);

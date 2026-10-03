@@ -131,7 +131,7 @@ export default function Landing() {
             </div>
             
             <h1 className="t1 glitch-text" data-text="BIGSHOT">BIGSHOT</h1>
-            <h2 className="t2">The Cyber Roulette</h2>
+            <h2 className="cyber-roulette-lightning" data-text="THE CYBER ROULETTE">THE CYBER ROULETTE</h2>
             
             <p className="sp-desc">
               High-stakes elimination arena. 6 Contenders. 5 Rounds. 1 Bigshot.
@@ -180,7 +180,10 @@ export default function Landing() {
         >
           <span className="brand-dot"></span>
           <b className="ori">BIGSHOT</b>
-          <span className="brand-tag">THE CYBER ROULETTE</span>
+          <span className="brand-tag">
+            <span className="text-[#FFE600]">⚡</span>
+            THE CYBER ROULETTE
+          </span>
         </button>
         
         <div className="nav-links">
@@ -217,7 +220,7 @@ export default function Landing() {
           </div>
 
           <h1 className="t1">BIGSHOT</h1>
-          <h2 className="t2">The Cyber Roulette</h2>
+          <h2 className="cyber-roulette-lightning" data-text="THE CYBER ROULETTE">THE CYBER ROULETTE</h2>
           
           <p className="hero-lead">
             Six players. Five questions. Five lives each. One Bigshot in the cyber roulette elimination arena.
@@ -388,7 +391,10 @@ export default function Landing() {
       <footer className="landing-footer">
         <div className="footer-content">
           <div className="footer-col">
-            <b className="footer-brand">BIGSHOT - THE CYBER ROULETTE</b>
+            <b className="footer-brand flex items-center gap-1.5">
+              <span className="text-[#FFE600]">⚡</span>
+              BIGSHOT — THE CYBER ROULETTE
+            </b>
             <p>Computer Society of India • The Cyber Roulette Edition</p>
           </div>
           <div className="footer-col right">

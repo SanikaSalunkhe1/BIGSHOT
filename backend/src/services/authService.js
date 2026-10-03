@@ -1,7 +1,11 @@
 import bcrypt from 'bcryptjs';
 import { Organizer, AuthSession, Participant, GameSession, SeatClaim, Event } from '../models/index.js';
+<<<<<<< HEAD
 import { ACTOR_TYPES } from '../config/constants.js';
 import { config } from '../config/env.js';
+=======
+import { ACTOR_TYPES, PHASES } from '../config/constants.js';
+>>>>>>> 66e01d8c3b2e245c77ada5eda6dbfe4e687a594a
 import { AppError } from '../errors/AppError.js';
 import { sha256, generateSecureToken, timingSafeEqual } from '../utils/crypto.js';
 import { logger } from '../utils/logger.js';
@@ -133,6 +137,10 @@ export class AuthService {
       throw AppError.invalidCredential('Room not found');
     }
 
+    if (session.phase === PHASES.CANCELLED) {
+      throw AppError.phaseConflict('Cannot join a cancelled session');
+    }
+
     const normalizedCode = participantCode.trim().toUpperCase();
     const participant = await Participant.findOne({
       eventId: session.eventId,
@@ -150,6 +158,7 @@ export class AuthService {
     }
 
     // Find active SeatClaim
+<<<<<<< HEAD
     const claimSecretHash = sha256(rawSecret);
     const seatClaim = await SeatClaim.findOne({
       sessionId: session._id,
@@ -159,9 +168,28 @@ export class AuthService {
 
     if (!seatClaim) {
       throw AppError.invalidCredential('Invalid claim secret');
+=======
+    let seatClaim;
+    if (claimSecret && claimSecret.trim()) {
+      const claimSecretHash = sha256(claimSecret.trim());
+      seatClaim = await SeatClaim.findOne({
+        sessionId: session._id,
+        participantId: participant._id,
+        claimSecretHash
+      });
+      if (!seatClaim) {
+        throw AppError.invalidCredential('Invalid claim secret');
+      }
+    } else {
+      // Direct join with Room Code + Participant Code
+      seatClaim = await SeatClaim.findOne({
+        sessionId: session._id,
+        participantId: participant._id
+      }).sort({ createdAt: -1 });
+>>>>>>> 66e01d8c3b2e245c77ada5eda6dbfe4e687a594a
     }
 
-    if (seatClaim.expiresAt < new Date()) {
+    if (seatClaim && seatClaim.expiresAt < new Date()) {
       throw AppError.invalidCredential('Claim secret has expired');
     }
 
@@ -185,8 +213,10 @@ export class AuthService {
     });
 
     // Mark claim consumed
-    seatClaim.consumedAt = new Date();
-    await seatClaim.save();
+    if (seatClaim) {
+      seatClaim.consumedAt = new Date();
+      await seatClaim.save();
+    }
 
     logger.info('Player claimed seat', {
       participantId: participant._id,

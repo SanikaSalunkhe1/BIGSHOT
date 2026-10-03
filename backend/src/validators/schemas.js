@@ -32,9 +32,9 @@ export const optionIdSchema = z.enum(['A', 'B', 'C', 'D'], {
 
 // Participant registration
 export const registerParticipantSchema = z.object({
-  participantCode: participantCodeSchema,
+  participantCode: participantCodeSchema.optional(),
   name: z.string().min(1).max(80).transform(val => val.trim()),
-  displayName: displayNameSchema,
+  displayName: displayNameSchema.optional(),
   college: z.string().max(120).optional().transform(val => val ? val.trim() : undefined),
   privateContact: z.string().max(120).optional().transform(val => val ? val.trim() : undefined),
   eventId: z.string().optional()
@@ -52,7 +52,7 @@ export const updateParticipantSchema = z.object({
 export const claimSeatSchema = z.object({
   roomCode: roomCodeSchema,
   participantCode: participantCodeSchema,
-  claimSecret: claimSecretSchema
+  claimSecret: z.string().optional()
 });
 
 // Ready toggle
