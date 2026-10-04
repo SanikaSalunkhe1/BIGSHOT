@@ -32,6 +32,13 @@ async function runStartupRecovery() {
         session.stateVersion += 1;
         await session.save();
 
+        await Outbox.create({
+          aggregateId: String(session._id),
+          stateVersion: session.stateVersion,
+          eventType: 'SERVICE_RECOVERING',
+          payload: { reason: 'Server restarted during active gameplay' }
+        });
+
         await AuditEvent.create({
           eventId: session.eventId,
           sessionId: session._id,

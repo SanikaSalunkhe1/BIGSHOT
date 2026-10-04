@@ -56,6 +56,7 @@ participantSchema.index({ eventId: 1, activeSessionId: 1 });
 
 // 5. QuestionVersion
 const questionVersionSchema = new Schema({
+  eventId: { type: Schema.Types.ObjectId, ref: 'Event', required: true, index: true },
   questionId: { type: String, required: true, index: true },
   version: { type: Number, required: true, default: 1 },
   prompt: { type: String, required: true, trim: true },

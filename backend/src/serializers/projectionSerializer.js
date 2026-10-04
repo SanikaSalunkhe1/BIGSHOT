@@ -227,7 +227,7 @@ export function projectPublicEvent(event) {
 /**
  * Projects public leaderboard rows.
  */
-export function projectPublicLeaderboard(event, rankedResults = []) {
+export function projectPublicLeaderboard(event, rankedResults = [], totalRows = 0) {
   const rows = rankedResults.map(r => ({
     rank: r.rank,
     isTie: r.isTie,
@@ -246,7 +246,7 @@ export function projectPublicLeaderboard(event, rankedResults = []) {
     eventTitle: event.title,
     leaderboardVersion: event.leaderboardVersion,
     updatedAt: new Date().toISOString(),
-    totalRows: rows.length,
+    totalRows: totalRows || rows.length,
     rows
   };
 }

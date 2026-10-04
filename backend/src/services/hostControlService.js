@@ -23,9 +23,9 @@ import {
   recomputeLivesFromLedger,
   assertGameInvariants
 } from '../game/engine.js';
+import { SessionService } from './sessionService.js';
 import { AppError } from '../errors/AppError.js';
 import { GameplayService } from './gameplayService.js';
-import { SessionService } from './sessionService.js';
 import { withTransaction } from '../config/db.js';
 import { logger } from '../utils/logger.js';
 import { hashPayload } from '../utils/crypto.js';
@@ -260,6 +260,19 @@ export class HostControlService {
     actorId = 'HOST',
     commandId
   }) {
+    const actorIdStr = String(actorId);
+
+    if (commandId) {
+      const requestHash = hashPayload({ sessionId, action: 'VOID_ROUND', roundAttemptId, expectedVersion, reason });
+      const existingReceipt = await CommandReceipt.findOne({ actorId: actorIdStr, commandId });
+      if (existingReceipt) {
+        if (existingReceipt.requestHash === requestHash) {
+          return existingReceipt.result;
+        } else {
+          throw AppError.idempotencyMismatch();
+        }
+      }
+    }
     return await withTransaction(async (mongoSession) => {
       const session = await GameSession.findById(sessionId).session(mongoSession);
       if (!session) {
@@ -288,9 +301,17 @@ export class HostControlService {
       await currentAttempt.save({ session: mongoSession });
 
       // 2. Recompute lives from baseline + earlier valid settlements
+      const validAttempts = await RoundAttempt.find({
+        sessionId: session._id,
+        status: ROUND_ATTEMPT_STATUS.SETTLED,
+        _id: { $ne: currentAttempt._id }
+      }).select('_id').session(mongoSession);
+      
+      const validAttemptIds = validAttempts.map(a => a._id);
+
       const validSettlements = await Guess.find({
         sessionId: session._id,
-        roundAttemptId: { $ne: currentAttempt._id }
+        roundAttemptId: { $in: validAttemptIds }
       }).session(mongoSession);
 
       const initialSeats = session.seats.map(s => {
@@ -426,7 +447,21 @@ export class HostControlService {
         newAttemptId: newAttempt._id
       });
 
-      return { session, newAttempt };
+      const resultPayload = { session, newAttempt };
+
+      if (commandId) {
+        const requestHash = hashPayload({ sessionId, action: 'VOID_ROUND', roundAttemptId: currentAttempt._id, expectedVersion, reason });
+        await new CommandReceipt({
+          actorId: String(actorId),
+          commandId,
+          action: 'VOID_ROUND',
+          requestHash,
+          result: resultPayload,
+          expiresAt: new Date(Date.now() + 48 * 60 * 60 * 1000)
+        }).save({ session: mongoSession });
+      }
+
+      return resultPayload;
     });
   }
 
@@ -483,7 +518,22 @@ export class HostControlService {
       }], { session: mongoSession });
 
       logger.info('Old session cancelled for restart', { oldSessionId: oldSession._id });
-      return { oldSessionId: oldSession._id, cancelled: true };
+
+      const newSessionData = await SessionService.createSession({
+        participantIds,
+        bigShotParticipantId: oldSession.bigShotParticipantId,
+        questionSnapshot: oldSession.questionSnapshot,
+        eventId: oldSession.eventId,
+        actorId,
+        existingTransactionSession: mongoSession,
+        supersedesSessionId: oldSession._id
+      });
+
+      return {
+        oldSessionId: oldSession._id,
+        newSession: newSessionData.session,
+        newSeatSecrets: newSessionData.seatSecrets
+      };
     });
   }
 
@@ -613,6 +663,14 @@ export class HostControlService {
         { $inc: { leaderboardVersion: 1 } },
         { session: mongoSession }
       );
+
+      // 4. Publish Outbox event for leaderboard recalculation
+      await Outbox.create([{
+        aggregateId: String(session.eventId),
+        stateVersion: session.stateVersion,
+        eventType: 'LEADERBOARD_UPDATED',
+        payload: { eventId: String(session.eventId) }
+      }], { session: mongoSession });
 
       await AuditEvent.create([{
         eventId: session.eventId,

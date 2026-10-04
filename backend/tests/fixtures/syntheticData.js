@@ -2,10 +2,10 @@ import bcrypt from 'bcryptjs';
 import { Event, Organizer, Participant, QuestionVersion, QuestionSet } from '../../src/models/index.js';
 import { ACTOR_TYPES, QUESTION_SET_STATUS } from '../../src/config/constants.js';
 
-export async function seedSyntheticEventAndData() {
+export async function seedSyntheticEventAndData(slug = 'technitude-test') {
   // 1. Create Event
   const event = await Event.create({
-    slug: 'technitude-test',
+    slug,
     title: 'Technitude 2026 - Big Shot Tournament',
     themeLabel: 'Digital Apocalypse',
     timezone: 'Asia/Kolkata',
@@ -18,7 +18,7 @@ export async function seedSyntheticEventAndData() {
   const passwordHash = await bcrypt.hash('Password123!', 8);
 
   const host = await Organizer.create({
-    emailNormalized: 'host@technitude.org',
+    emailNormalized: `host-${slug}@technitude.org`.toLowerCase(),
     passwordHash,
     role: ACTOR_TYPES.HOST,
     eventIds: [event._id],
@@ -26,7 +26,7 @@ export async function seedSyntheticEventAndData() {
   });
 
   const admin = await Organizer.create({
-    emailNormalized: 'admin@technitude.org',
+    emailNormalized: `admin-${slug}@technitude.org`.toLowerCase(),
     passwordHash,
     role: ACTOR_TYPES.ADMIN,
     eventIds: [event._id],
@@ -47,7 +47,7 @@ export async function seedSyntheticEventAndData() {
     participantData.map(p =>
       Participant.create({
         eventId: event._id,
-        participantCode: p.code,
+        participantCode: `${slug}-${p.code}`,
         name: p.name,
         displayName: p.displayName,
         college: p.college,
@@ -148,7 +148,8 @@ export async function seedSyntheticEventAndData() {
   const qvDocs = await Promise.all(
     questionFixtures.map(q =>
       QuestionVersion.create({
-        questionId: q.qId,
+        eventId: event._id,
+        questionId: `${slug}-${q.qId}`,
         version: 1,
         prompt: q.prompt,
         options: q.options,

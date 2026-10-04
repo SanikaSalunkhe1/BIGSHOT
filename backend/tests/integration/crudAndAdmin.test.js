@@ -27,13 +27,13 @@ describe('Nimish Backend CRUD, Health, and Seed Integration Tests', () => {
     // Login Host
     const hostRes = await request(app)
       .post('/api/v1/auth/login')
-      .send({ email: 'host@technitude.org', password: 'Password123!' });
+      .send({ email: 'host-technitude-test@technitude.org', password: 'Password123!' });
     hostToken = hostRes.body.data.token;
 
     // Login Admin
     const adminRes = await request(app)
       .post('/api/v1/auth/login')
-      .send({ email: 'admin@technitude.org', password: 'Password123!' });
+      .send({ email: 'admin-technitude-test@technitude.org', password: 'Password123!' });
     adminToken = adminRes.body.data.token;
   });
 
@@ -133,7 +133,7 @@ describe('Nimish Backend CRUD, Health, and Seed Integration Tests', () => {
         .post('/api/v1/admin/participants')
         .set('Authorization', `Bearer ${hostToken}`)
         .send({
-          participantCode: 'P001', // Already exists from seed
+          participantCode: 'TECHNITUDE-TEST-P001', // Already exists from seed
           name: 'Duplicate Player',
           displayName: 'Duplicate'
         });

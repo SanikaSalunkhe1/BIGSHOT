@@ -29,14 +29,14 @@ describe('Full 6-Player 5-Round Game Integration Flow', () => {
     // Login Host
     const hostLoginRes = await request(app)
       .post('/api/v1/auth/login')
-      .send({ email: 'host@technitude.org', password: 'Password123!' });
+      .send({ email: 'host-technitude-test@technitude.org', password: 'Password123!' });
     expect(hostLoginRes.status).toBe(200);
     hostToken = hostLoginRes.body.data.token;
 
     // Login Admin
     const adminLoginRes = await request(app)
       .post('/api/v1/auth/login')
-      .send({ email: 'admin@technitude.org', password: 'Password123!' });
+      .send({ email: 'admin-technitude-test@technitude.org', password: 'Password123!' });
     expect(adminLoginRes.status).toBe(200);
     adminToken = adminLoginRes.body.data.token;
   });
@@ -363,7 +363,7 @@ describe('Full 6-Player 5-Round Game Integration Flow', () => {
     expect(rows.length).toBe(6);
 
     // P001 has 8 lives -> Rank 1
-    expect(rows[0].participantCode).toBe('P001');
+    expect(rows[0].participantCode).toBe('TECHNITUDE-TEST-P001');
     expect(rows[0].finalLives).toBe(8);
     expect(rows[0].rank).toBe(1);
 
@@ -374,7 +374,7 @@ describe('Full 6-Player 5-Round Game Integration Flow', () => {
 
     expect(csvRes.status).toBe(200);
     expect(csvRes.headers['content-type']).toContain('text/csv');
-    expect(csvRes.text).toContain('P001');
+    expect(csvRes.text).toContain('TECHNITUDE-TEST-P001');
     expect(csvRes.text).toContain('"Rank","Participant Code"');
   });
 });

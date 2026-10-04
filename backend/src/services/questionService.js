@@ -7,7 +7,7 @@ export class QuestionService {
   /**
    * Creates or versions a question.
    */
-  static async createQuestion({ questionId = null, prompt, options, correctOptionId, explanation = null, authorId = null }) {
+  static async createQuestion({ eventId, questionId = null, prompt, options, correctOptionId, explanation = null, authorId = null }) {
     const qId = questionId || `q-${generateSecureToken(8)}`;
 
     // Find latest version if questionId provided
@@ -15,6 +15,7 @@ export class QuestionService {
     const version = latest ? latest.version + 1 : 1;
 
     const qv = await QuestionVersion.create({
+      eventId,
       questionId: qId,
       version,
       prompt: prompt.trim(),
@@ -30,8 +31,9 @@ export class QuestionService {
   /**
    * Lists questions with optional filtering and pagination.
    */
-  static async listQuestions({ status, limit = 50, cursor = null } = {}) {
+  static async listQuestions({ eventId, status, limit = 50, cursor = null } = {}) {
     const filter = {};
+    if (eventId) filter.eventId = eventId;
     if (status) filter.status = status;
     if (cursor) filter._id = { $gt: cursor };
 
@@ -187,6 +189,11 @@ export class QuestionService {
     const found = await QuestionVersion.find({ _id: { $in: allIds } });
     if (found.length !== allIds.length) {
       throw AppError.invalidInput('One or more question version IDs were not found');
+    }
+
+    const mismatch = found.find(q => String(q.eventId) !== String(event._id));
+    if (mismatch) {
+      throw AppError.invalidInput('All questions must belong to the specified event');
     }
 
     const set = await QuestionSet.create({

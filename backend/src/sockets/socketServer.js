@@ -4,6 +4,7 @@ import { AuthService } from '../services/authService.js';
 import { GameSession, RoundAttempt, Response, Guess, Event } from '../models/index.js';
 import { projectPlayerSnapshot, projectHostSnapshot } from '../serializers/projectionSerializer.js';
 import { ACTOR_TYPES } from '../config/constants.js';
+import { AuthorizationService } from '../services/authorizationService.js';
 import { logger } from '../utils/logger.js';
 
 let io = null;
@@ -180,6 +181,18 @@ export async function broadcastOutboxEvent(outboxEvent) {
       serverNow
     });
     return;
+  }
+
+  if (eventType === 'PLAYER_CREDENTIAL_REVOKED') {
+    const { participantId } = outboxEvent.payload;
+    io.to(`session:${aggregateId}:player:${participantId}`).emit('credential.revoked', { reason: 'Credentials rotated' });
+    io.in(`session:${aggregateId}:player:${participantId}`).disconnectSockets(true);
+    return;
+  }
+
+  if (eventType === 'SERVICE_RECOVERING') {
+    io.to(`session:${aggregateId}:host`).emit('service.recovering', { reason: outboxEvent.payload?.reason });
+    // Not returning here so that it falls through and sends the updated paused snapshot
   }
 
   // Load session

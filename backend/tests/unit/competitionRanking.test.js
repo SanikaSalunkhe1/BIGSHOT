@@ -144,7 +144,10 @@ describe('Competition Ranking Feature Specification Tests', () => {
     await GameplayService.completeSessionInternal(session);
 
     let jsonResponse = null;
-    const reqMock = { params: { id: sessionId } };
+    const reqMock = { 
+      params: { id: sessionId },
+      user: { actorId: String(seed.admin._id), eventId: String(seed.event._id), actorType: 'ADMIN' }
+    };
     const resMock = { json: (payload) => { jsonResponse = payload; } };
 
     await AdminController.getSessionResults(reqMock, resMock, () => {});

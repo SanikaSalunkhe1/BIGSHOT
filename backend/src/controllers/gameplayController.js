@@ -4,6 +4,7 @@ import { SessionService } from '../services/sessionService.js';
 import { projectPlayerSnapshot, projectHostSnapshot } from '../serializers/projectionSerializer.js';
 import { ACTOR_TYPES, PHASES } from '../config/constants.js';
 import { AppError } from '../errors/AppError.js';
+import { AuthorizationService } from '../services/authorizationService.js';
 
 export class GameplayController {
   static async getPlayerActiveSession(req, res, next) {
@@ -59,6 +60,8 @@ export class GameplayController {
       if (!session) {
         throw AppError.notFound('Session not found');
       }
+      await AuthorizationService.assertSessionAccess(req.user, session);
+      await AuthorizationService.assertSessionAccess(req.user, session);
 
       let currentAttempt = null;
       let settlement = null;

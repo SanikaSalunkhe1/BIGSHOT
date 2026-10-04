@@ -104,7 +104,10 @@ describe('Final Results Feature Specification Tests', () => {
     });
 
     // 1. Request final results while session is QUESTION_ACTIVE -> throws phaseConflict
-    const reqMock = { params: { id: sessionId } };
+    const reqMock = { 
+      params: { id: sessionId },
+      user: { actorId: String(seed.admin._id), eventId: String(seed.event._id), actorType: 'ADMIN' }
+    };
     const resMock = { json: () => {} };
     let capturedError = null;
     const nextMock = (err) => { capturedError = err; };
@@ -128,7 +131,10 @@ describe('Final Results Feature Specification Tests', () => {
     await completeGameSession();
 
     let jsonResponse = null;
-    const reqMock = { params: { id: sessionId } };
+    const reqMock = { 
+      params: { id: sessionId },
+      user: { actorId: String(seed.admin._id), eventId: String(seed.event._id), actorType: 'ADMIN' }
+    };
     const resMock = { json: (payload) => { jsonResponse = payload; } };
 
     await AdminController.getSessionResults(reqMock, resMock, () => {});

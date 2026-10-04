@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { GameSession, Participant, Event, SeatClaim, RoundAttempt, Outbox, AuditEvent } from '../models/index.js';
+import { GameSession, Participant, Event, SeatClaim, RoundAttempt, Outbox, AuditEvent, AuthSession } from '../models/index.js';
 import { PHASES, GAME_RULES, ROUND_ATTEMPT_STATUS, ACTOR_TYPES } from '../config/constants.js';
 import { AppError } from '../errors/AppError.js';
 import { generateRoomCode, generateSecureToken, sha256 } from '../utils/crypto.js';
@@ -11,12 +11,13 @@ export class SessionService {
   /**
    * Creates a new game session with 6 seats and locks participants atomically.
    */
-  static async createSession({ participantIds, bigShotParticipantId, questionSetVersionId, eventId, actorId = 'HOST' }) {
+  static async createSession({ participantIds, bigShotParticipantId, questionSetVersionId, questionSnapshot, eventId, actorId = 'HOST', existingTransactionSession = null, supersedesSessionId = null }) {
     if (!participantIds || participantIds.length !== GAME_RULES.TOTAL_PLAYERS) {
       throw AppError.invalidInput(`Must provide exactly ${GAME_RULES.TOTAL_PLAYERS} participants`);
     }
 
-    if (!participantIds.includes(bigShotParticipantId)) {
+    const pIdsStr = participantIds.map(id => String(id));
+    if (!pIdsStr.includes(String(bigShotParticipantId))) {
       throw AppError.invalidInput('Big Shot must be one of the six assigned participants');
     }
 
@@ -32,7 +33,7 @@ export class SessionService {
     }
 
     // Freeze question set
-    const questionSnapshot = await QuestionService.getFrozenQuestionSnapshot(questionSetVersionId);
+    const finalQuestionSnapshot = questionSnapshot || await QuestionService.getFrozenQuestionSnapshot(questionSetVersionId);
 
     // Freeze rule snapshot
     const ruleSnapshot = {
@@ -65,7 +66,7 @@ export class SessionService {
       rawSecret: generateSecureToken(16) // 128-bit secret
     }));
 
-    return await withTransaction(async (mongoSession) => {
+    const execute = async (mongoSession) => {
       // 1. Fetch & lock all 6 participants
       const participants = await Participant.find({
         _id: { $in: participantIds },
@@ -106,7 +107,8 @@ export class SessionService {
         currentRoundNumber: 0,
         bigShotParticipantId: new mongoose.Types.ObjectId(bigShotParticipantId),
         ruleSnapshot,
-        questionSnapshot,
+        questionSnapshot: finalQuestionSnapshot,
+        supersedesSessionId: supersedesSessionId ? new mongoose.Types.ObjectId(supersedesSessionId) : null,
         seats,
         submittedCount: 0
       });
@@ -143,7 +145,8 @@ export class SessionService {
         metadata: {
           publicCode,
           bigShotParticipantId,
-          participantCodes: seats.map(s => s.participantCode)
+          participantCodes: seats.map(s => s.participantCode),
+          supersededSessionId: supersedesSessionId ? String(supersedesSessionId) : undefined
         }
       }], { session: mongoSession });
 
@@ -166,7 +169,13 @@ export class SessionService {
           };
         })
       };
-    });
+    };
+
+    if (existingTransactionSession) {
+      return await execute(existingTransactionSession);
+    } else {
+      return await withTransaction(execute);
+    }
   }
 
   /**
@@ -192,6 +201,9 @@ export class SessionService {
       seat.credentialGeneration += 1;
       session.markModified('seats');
       
+      const beforeVersion = session.stateVersion;
+      session.stateVersion += 1;
+      
       const rawSecret = generateSecureToken(16); // 128-bit secret
       
       const newClaim = new SeatClaim({
@@ -205,15 +217,28 @@ export class SessionService {
 
       await session.save({ session: mongoSession });
 
+      await AuthSession.updateMany(
+        { gameSessionId: session._id, participantId: seat.participantId },
+        { $set: { revokedAt: new Date() } },
+        { session: mongoSession }
+      );
+
       await AuditEvent.create([{
         eventId: session.eventId,
         sessionId: session._id,
         actorId: String(actorId),
         action: 'SEAT_CLAIM_ROTATED',
-        beforeVersion: session.stateVersion,
-        afterVersion: session.stateVersion, // does not affect stateVersion
+        beforeVersion,
+        afterVersion: session.stateVersion,
         timestamp: new Date(),
         metadata: { participantId }
+      }], { session: mongoSession });
+
+      await Outbox.create([{
+        aggregateId: String(session._id),
+        stateVersion: session.stateVersion,
+        eventType: 'PLAYER_CREDENTIAL_REVOKED',
+        payload: { participantId: String(seat.participantId) }
       }], { session: mongoSession });
 
       return {

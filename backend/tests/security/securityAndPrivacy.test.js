@@ -31,7 +31,7 @@ describe('Security & Information Secrecy Tests', () => {
     // Login Host
     const hostRes = await request(app)
       .post('/api/v1/auth/login')
-      .send({ email: 'host@technitude.org', password: 'Password123!' });
+      .send({ email: 'host-technitude-test@technitude.org', password: 'Password123!' });
     hostToken = hostRes.body.data.token;
 
     // Create session

@@ -37,13 +37,13 @@ describe('Game Cancellation Feature Specification Tests', () => {
     // Login Host
     const hostRes = await request(app)
       .post('/api/v1/auth/login')
-      .send({ email: 'host@technitude.org', password: 'Password123!' });
+      .send({ email: 'host-technitude-test@technitude.org', password: 'Password123!' });
     hostToken = hostRes.body.data.token;
 
     // Login Admin
     const adminRes = await request(app)
       .post('/api/v1/auth/login')
-      .send({ email: 'admin@technitude.org', password: 'Password123!' });
+      .send({ email: 'admin-technitude-test@technitude.org', password: 'Password123!' });
     adminToken = adminRes.body.data.token;
 
     const createResult = await SessionService.createSession({
@@ -492,7 +492,7 @@ describe('Game Cancellation Feature Specification Tests', () => {
       await expect(
         AuthService.claimPlayerSeat({
           roomCode: session.publicCode,
-          participantCode: 'P001',
+          participantCode: 'TECHNITUDE-TEST-P001',
           claimSecret: 'anySecret'
         })
       ).rejects.toThrow();
@@ -500,7 +500,7 @@ describe('Game Cancellation Feature Specification Tests', () => {
       try {
         await AuthService.claimPlayerSeat({
           roomCode: session.publicCode,
-          participantCode: 'P001',
+          participantCode: 'TECHNITUDE-TEST-P001',
           claimSecret: 'anySecret'
         });
       } catch (err) {

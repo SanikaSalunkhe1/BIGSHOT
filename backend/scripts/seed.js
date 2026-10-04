@@ -193,6 +193,7 @@ export async function runSeed({ mongoUri = process.env.MONGODB_URI || 'mongodb:/
     let qv = await QuestionVersion.findOne({ questionId: q.qId, version: 1 });
     if (!qv) {
       qv = await QuestionVersion.create({
+        eventId: event._id,
         questionId: q.qId,
         version: 1,
         prompt: q.prompt,

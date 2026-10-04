@@ -24,13 +24,15 @@ export class PublicController {
   static async getLeaderboard(req, res, next) {
     try {
       const { slug } = req.params;
-      const { event, rankedRows } = await LeaderboardService.getLeaderboard({ eventSlug: slug });
+      const { limit, cursor } = req.query;
+      const { event, rankedRows, nextCursor, totalRows } = await LeaderboardService.getLeaderboard({ eventSlug: slug, limit, cursor });
 
       res.json({
-        data: projectPublicLeaderboard(event, rankedRows),
+        data: projectPublicLeaderboard(event, rankedRows, totalRows),
         meta: {
           serverNow: Date.now(),
-          standingsVersion: event.leaderboardVersion
+          standingsVersion: event.leaderboardVersion,
+          nextCursor
         }
       });
     } catch (err) {
