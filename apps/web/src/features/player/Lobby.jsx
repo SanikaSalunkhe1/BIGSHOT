@@ -29,6 +29,8 @@ import {
   demoRoundResult
 } from '../../lib/demo/fixtures';
 
+import { subscribeSession, syncClock } from '../../lib/socket';
+
 export default function Lobby() {
   const { sessionId } = useParams();
   const navigate = useNavigate();
@@ -47,6 +49,8 @@ export default function Lobby() {
   const [selectedOptionId, setSelectedOptionId] = useState(null);
   const [selectedTargetId, setSelectedTargetId] = useState(null);
   const [actionSuccessMsg, setActionSuccessMsg] = useState(null);
+  const [socketConnected, setSocketConnected] = useState(false);
+  const lastStateVersionRef = useRef(0);
 
   // Load Live Snapshot
   const loadLiveSnapshot = async () => {
@@ -57,8 +61,15 @@ export default function Lobby() {
       } else {
         data = await fetchSessionSnapshot(sessionId);
       }
-      setLiveState(data);
+      if (data) {
+        const v = data.stateVersion || 0;
+        if (v >= lastStateVersionRef.current) {
+          lastStateVersionRef.current = v;
+          setLiveState(data);
+        }
+      }
       setError(null);
+      return data;
     } catch (err) {
       setError(err.message || 'Failed to sync with game session');
     } finally {
@@ -69,8 +80,33 @@ export default function Lobby() {
   useEffect(() => {
     if (isDemo) return;
 
-    loadLiveSnapshot();
-    const interval = setInterval(loadLiveSnapshot, 1500);
+    // Initial load
+    loadLiveSnapshot().then((initialData) => {
+      const targetSessionId = (initialData && initialData.sessionId) ? initialData.sessionId : (sessionId !== 'active' ? sessionId : null);
+      if (targetSessionId) {
+        const unsubscribe = subscribeSession(
+          targetSessionId,
+          (snapshot, stateVersion) => {
+            if (stateVersion !== undefined && stateVersion < lastStateVersionRef.current) {
+              return;
+            }
+            if (stateVersion !== undefined) {
+              lastStateVersionRef.current = stateVersion;
+            }
+            setLiveState(snapshot);
+            setIsLoading(false);
+            setError(null);
+          },
+          (status) => {
+            setSocketConnected(!!status.connected);
+          }
+        );
+        return () => unsubscribe();
+      }
+    });
+
+    // Fallback sync every 10s (spec recommendation)
+    const interval = setInterval(loadLiveSnapshot, 10000);
     return () => clearInterval(interval);
   }, [sessionId, isDemo]);
 
@@ -351,8 +387,8 @@ export default function Lobby() {
     finalRankings
   } = liveState;
 
-  // Render Phase: LOBBY
-  if (phase === 'LOBBY') {
+  // Render Phase: LOBBY / WAITING
+  if (phase === 'LOBBY' || phase === 'WAITING') {
     return (
       <div className="space-y-6">
         <PageHeader 
@@ -372,7 +408,7 @@ export default function Lobby() {
                   {p.ready ? 'READY' : 'WAITING'}
                 </span>
               </div>
-              <LifeCount count={p.currentLives} />
+              <LifeCount count={p.currentLives ?? p.lives ?? 5} />
               {p.isBigShot && <RoleBadge role="Big Shot" />}
             </Card>
           ))}
@@ -395,8 +431,8 @@ export default function Lobby() {
     );
   }
 
-  // Render Phase: QUESTION / ANSWER SUBMISSION
-  if (phase === 'QUESTION') {
+  // Render Phase: QUESTION / QUESTION_ACTIVE / ANSWERS_LOCKED
+  if (['QUESTION', 'QUESTION_ACTIVE', 'ANSWERS_LOCKED'].includes(phase)) {
     const isSubmitted = Boolean(ownSubmission?.submitted);
     const options = question?.options || [];
 
@@ -405,14 +441,19 @@ export default function Lobby() {
         <div className="flex justify-between items-end mb-4">
           <div>
             <div className="text-sm text-secondary uppercase font-bold mb-1">
-              Round {currentRoundNumber} of {totalRounds}
+              Round {currentRoundNumber} of {totalRounds || 5}
             </div>
             <div className="flex items-center gap-3">
-              {me && <LifeCount count={me.currentLives} />}
+              {me && <LifeCount count={me.currentLives ?? me.lives ?? 5} />}
               {me?.isBigShot && <RoleBadge role="Big Shot" />}
             </div>
           </div>
-          <PhaseTimer seconds={isSubmitted ? 10 : 30} />
+          <PhaseTimer
+            deadlineAt={liveState.deadlineAt}
+            paused={liveState.paused}
+            remainingDurationMs={liveState.remainingDurationMs}
+            seconds={isSubmitted ? 10 : 30}
+          />
         </div>
         
         <Card className="p-6">
@@ -450,7 +491,7 @@ export default function Lobby() {
           </Button>
         ) : (
           <div className="p-4 bg-raised border border-accent/30 rounded-[10px] text-center text-primary font-medium animate-pulse">
-            ✅ Your answer is securely locked. Waiting for 30s deadline to expire...
+            ✅ Your answer is securely locked. Waiting for deadline to expire...
           </div>
         )}
       </div>
@@ -471,7 +512,12 @@ export default function Lobby() {
               description="Name one contender you believe got the question wrong. A correct call transfers 1 life to you." 
               className="mb-0" 
             />
-            <PhaseTimer seconds={20} />
+            <PhaseTimer
+              deadlineAt={liveState.deadlineAt}
+              paused={liveState.paused}
+              remainingDurationMs={liveState.remainingDurationMs}
+              seconds={20}
+            />
           </div>
           
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
@@ -480,7 +526,7 @@ export default function Lobby() {
                  key={target.participantId} 
                  name={target.displayName || target.participantCode} 
                  code={target.participantCode} 
-                 lives={target.currentLives} 
+                 lives={target.currentLives ?? target.lives ?? 5} 
                  selected={selectedTargetId === target.participantId} 
                  onSelect={() => setSelectedTargetId(target.participantId)} 
                />
@@ -511,7 +557,12 @@ export default function Lobby() {
             description="The Big Shot is reviewing the room and selecting a contender who got it wrong." 
           />
           <div className="inline-block p-6 rounded-2xl bg-panel border border-border-control shadow-xl">
-            <PhaseTimer seconds={20} />
+            <PhaseTimer
+              deadlineAt={liveState.deadlineAt}
+              paused={liveState.paused}
+              remainingDurationMs={liveState.remainingDurationMs}
+              seconds={20}
+            />
           </div>
           <div className="text-secondary text-sm mt-4">
             Hold tight. Life reallocation will trigger immediately after.
@@ -521,8 +572,8 @@ export default function Lobby() {
     }
   }
 
-  // Render Phase: ROUND_RESULT
-  if (phase === 'ROUND_RESULT') {
+  // Render Phase: ROUND_RESULT / ROUND_RESOLVED
+  if (['ROUND_RESULT', 'ROUND_RESOLVED'].includes(phase)) {
     return (
       <div className="space-y-6 max-w-2xl mx-auto">
         <PageHeader title={`Round ${currentRoundNumber} Results`} />
@@ -540,7 +591,7 @@ export default function Lobby() {
              </div>
            )}
            <div className="mt-4 text-xl font-bold text-primary">
-             Your Current Lives: <span className="text-accent font-mono">{me?.currentLives}</span> ♥
+             Your Current Lives: <span className="text-accent font-mono">{me?.currentLives ?? me?.lives ?? 5}</span> ♥
            </div>
         </Card>
         
@@ -549,7 +600,7 @@ export default function Lobby() {
           {seats.map(p => (
             <div key={p.participantId} className="p-3 bg-panel border border-border-subtle rounded-[8px] text-center">
                <div className="text-xs font-mono text-muted mb-1">{p.displayName || p.participantCode}</div>
-               <div className="text-sm font-semibold text-primary">{p.currentLives} ♥</div>
+               <div className="text-sm font-semibold text-primary">{p.currentLives ?? p.lives ?? 5} ♥</div>
             </div>
           ))}
         </div>

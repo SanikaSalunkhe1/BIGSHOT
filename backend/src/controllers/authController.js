@@ -110,7 +110,9 @@ export class AuthController {
           eventId: user.eventId,
           gameSessionId: user.gameSessionId,
           participantId: user.participantId,
-          details
+          details,
+          organizer: (user.actorType === ACTOR_TYPES.HOST || user.actorType === ACTOR_TYPES.ADMIN) ? details : undefined,
+          player: user.actorType === ACTOR_TYPES.PLAYER ? details : undefined
         },
         meta: { serverNow: Date.now() }
       });

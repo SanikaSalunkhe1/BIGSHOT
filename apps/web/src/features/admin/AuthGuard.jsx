@@ -14,7 +14,8 @@ export function AuthProvider({ children }) {
   const checkAuth = async () => {
     try {
       const data = await apiClient('/auth/me', { method: 'GET' });
-      setUser(data.organizer);
+      const resolvedUser = data?.organizer || data?.admin || data?.details || (data?.actorType ? data : null);
+      setUser(resolvedUser);
     } catch (err) {
       setUser(null);
     } finally {
@@ -28,7 +29,13 @@ export function AuthProvider({ children }) {
 
   const login = async (email, password) => {
     const data = await apiClient('/auth/login', { method: 'POST', body: { email, password } });
-    setUser(data.organizer);
+    setUser(data?.organizer || data?.details || data);
+    return data;
+  };
+
+  const loginWithAdminKey = async (adminKey) => {
+    const data = await apiClient('/auth/admin-login', { method: 'POST', body: { adminKey } });
+    setUser(data?.admin || data?.details || data);
     return data;
   };
 
@@ -38,7 +45,7 @@ export function AuthProvider({ children }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, loginWithAdminKey, logout, checkAuth }}>
       {children}
     </AuthContext.Provider>
   );

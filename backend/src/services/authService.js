@@ -1,11 +1,7 @@
 import bcrypt from 'bcryptjs';
 import { Organizer, AuthSession, Participant, GameSession, SeatClaim, Event } from '../models/index.js';
-<<<<<<< HEAD
-import { ACTOR_TYPES } from '../config/constants.js';
-import { config } from '../config/env.js';
-=======
 import { ACTOR_TYPES, PHASES } from '../config/constants.js';
->>>>>>> 66e01d8c3b2e245c77ada5eda6dbfe4e687a594a
+import { config } from '../config/env.js';
 import { AppError } from '../errors/AppError.js';
 import { sha256, generateSecureToken, timingSafeEqual } from '../utils/crypto.js';
 import { logger } from '../utils/logger.js';
@@ -158,7 +154,6 @@ export class AuthService {
     }
 
     // Find active SeatClaim
-<<<<<<< HEAD
     const claimSecretHash = sha256(rawSecret);
     const seatClaim = await SeatClaim.findOne({
       sessionId: session._id,
@@ -168,25 +163,6 @@ export class AuthService {
 
     if (!seatClaim) {
       throw AppError.invalidCredential('Invalid claim secret');
-=======
-    let seatClaim;
-    if (claimSecret && claimSecret.trim()) {
-      const claimSecretHash = sha256(claimSecret.trim());
-      seatClaim = await SeatClaim.findOne({
-        sessionId: session._id,
-        participantId: participant._id,
-        claimSecretHash
-      });
-      if (!seatClaim) {
-        throw AppError.invalidCredential('Invalid claim secret');
-      }
-    } else {
-      // Direct join with Room Code + Participant Code
-      seatClaim = await SeatClaim.findOne({
-        sessionId: session._id,
-        participantId: participant._id
-      }).sort({ createdAt: -1 });
->>>>>>> 66e01d8c3b2e245c77ada5eda6dbfe4e687a594a
     }
 
     if (seatClaim && seatClaim.expiresAt < new Date()) {

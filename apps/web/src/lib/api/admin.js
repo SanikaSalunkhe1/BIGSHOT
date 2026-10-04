@@ -292,6 +292,94 @@ export async function cancelSession(id, payload = {}) {
   return await apiClient(`/admin/sessions/${id}/cancel`, { method: 'POST', body });
 }
 
+export async function proxyGuess(id, payload = {}) {
+  const body = {
+    commandId: payload.commandId || crypto.randomUUID(),
+    expectedVersion: payload.expectedVersion ?? 1,
+    roundAttemptId: payload.roundAttemptId,
+    targetParticipantId: payload.targetParticipantId,
+    reason: payload.reason || 'Host proxy guess on participant timeout',
+    ...payload,
+  };
+  return await apiClient(`/admin/sessions/${id}/proxy-guess`, { method: 'POST', body });
+}
+
+export async function voidRound(id, payload = {}) {
+  const body = {
+    commandId: payload.commandId || crypto.randomUUID(),
+    expectedVersion: payload.expectedVersion ?? 1,
+    roundAttemptId: payload.roundAttemptId,
+    reason: payload.reason || 'Host voided round due to technical disruption',
+    reserveQuestionId: payload.reserveQuestionId || undefined,
+    ...payload,
+  };
+  return await apiClient(`/admin/sessions/${id}/void-round`, { method: 'POST', body });
+}
+
+export async function restartSession(id, payload = {}) {
+  const body = {
+    commandId: payload.commandId || crypto.randomUUID(),
+    expectedVersion: payload.expectedVersion ?? 1,
+    reason: payload.reason || 'Host requested session restart',
+    confirm: true,
+    ...payload,
+  };
+  return await apiClient(`/admin/sessions/${id}/restart`, { method: 'POST', body });
+}
+
 export async function generateSeatClaims(id, payload = {}) {
   return await apiClient(`/admin/sessions/${id}/seat-claims`, { method: 'POST', body: payload });
+}
+
+// ── Question & Question Set Management API ──────────────────────────
+
+export async function fetchQuestions(params = {}) {
+  const query = new URLSearchParams(params).toString();
+  const url = query ? `/admin/questions?${query}` : '/admin/questions';
+  const data = await apiClient(url);
+  return Array.isArray(data) ? data : (data?.questions || data || []);
+}
+
+export async function createQuestion(payload) {
+  return await apiClient('/admin/questions', {
+    method: 'POST',
+    body: payload,
+  });
+}
+
+export async function updateQuestion(id, payload) {
+  return await apiClient(`/admin/questions/${id}`, {
+    method: 'PATCH',
+    body: payload,
+  });
+}
+
+export async function deleteQuestion(id) {
+  return await apiClient(`/admin/questions/${id}`, {
+    method: 'DELETE',
+  });
+}
+
+export async function fetchQuestionSets() {
+  const data = await apiClient('/admin/question-sets');
+  return Array.isArray(data) ? data : (data?.sets || data || []);
+}
+
+export async function createQuestionSet(payload) {
+  return await apiClient('/admin/question-sets', {
+    method: 'POST',
+    body: payload,
+  });
+}
+
+export async function publishQuestionSet(id) {
+  return await apiClient(`/admin/question-sets/${id}/publish`, {
+    method: 'POST',
+  });
+}
+
+export async function deleteQuestionSet(id) {
+  return await apiClient(`/admin/question-sets/${id}`, {
+    method: 'DELETE',
+  });
 }

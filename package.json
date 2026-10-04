@@ -15,6 +15,7 @@
     "test:unit": "npm --workspace=backend run test:unit",
     "test:integration": "npm --workspace=backend run test:integration",
     "test:concurrency": "npm --workspace=backend run test:concurrency",
-    "test:security": "npm --workspace=backend run test:security"
+    "test:security": "npm --workspace=backend run test:security",
+    "seed": "node backend/scripts/seed.js"
   }
 }

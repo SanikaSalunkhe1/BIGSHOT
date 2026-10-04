@@ -6,22 +6,29 @@ import Button from '../../components/ui/Button';
 import Card from '../../components/ui/Card';
 
 export default function Login() {
+  const [mode, setMode] = useState('organizer'); // 'organizer' | 'adminkey'
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [adminKey, setAdminKey] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   
-  const { login } = useAuth();
+  const { login, loginWithAdminKey } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const emailRef = useRef(null);
+  const keyRef = useRef(null);
   
   const from = location.state?.from?.pathname || '/admin';
 
   useEffect(() => {
-    emailRef.current?.focus();
-  }, []);
+    if (mode === 'organizer') {
+      emailRef.current?.focus();
+    } else {
+      keyRef.current?.focus();
+    }
+  }, [mode]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -29,11 +36,14 @@ export default function Login() {
     setIsLoading(true);
     
     try {
-      await login(email, password);
+      if (mode === 'organizer') {
+        await login(email, password);
+      } else {
+        await loginWithAdminKey(adminKey);
+      }
       navigate(from, { replace: true });
     } catch (err) {
-      // Generic failure message as per spec
-      setError('Invalid email or password.');
+      setError(mode === 'organizer' ? 'Invalid email or password.' : 'Invalid admin key.');
     } finally {
       setIsLoading(false);
     }
@@ -42,11 +52,37 @@ export default function Login() {
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-canvas p-6">
       <div className="mb-8 text-center">
-        <h1 className="text-3xl font-display font-bold text-primary mb-2">Organizer Login</h1>
-        <p className="text-secondary text-sm">Sign in to manage your event</p>
+        <h1 className="text-3xl font-display font-bold text-primary mb-2">Host & Admin Console</h1>
+        <p className="text-secondary text-sm">Sign in to control rooms, manage questions, and oversee the live tournament</p>
       </div>
       
       <Card className="w-full max-w-[420px] p-8">
+        {/* Mode Tabs */}
+        <div className="flex bg-panel border border-border-subtle rounded-lg p-1 mb-6">
+          <button
+            type="button"
+            onClick={() => { setMode('organizer'); setError(''); }}
+            className={`flex-1 py-1.5 text-xs font-semibold rounded transition-colors ${
+              mode === 'organizer'
+                ? 'bg-accent text-canvas shadow-sm font-bold'
+                : 'text-secondary hover:text-primary'
+            }`}
+          >
+            Organizer Login
+          </button>
+          <button
+            type="button"
+            onClick={() => { setMode('adminkey'); setError(''); }}
+            className={`flex-1 py-1.5 text-xs font-semibold rounded transition-colors ${
+              mode === 'adminkey'
+                ? 'bg-accent text-canvas shadow-sm font-bold'
+                : 'text-secondary hover:text-primary'
+            }`}
+          >
+            Master Admin Key
+          </button>
+        </div>
+
         <form onSubmit={handleSubmit} className="flex flex-col gap-5">
           {error && (
             <div className="p-3 bg-danger/10 border border-danger/20 rounded-lg text-danger text-sm font-semibold text-center">
@@ -54,34 +90,49 @@ export default function Login() {
             </div>
           )}
           
-          <Field 
-            label="Email Address" 
-            type="email" 
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            autoComplete="email"
-            ref={emailRef}
-          />
-          
-          <div className="relative">
+          {mode === 'organizer' ? (
+            <>
+              <Field 
+                label="Email Address" 
+                type="email" 
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                autoComplete="email"
+                ref={emailRef}
+              />
+              
+              <div className="relative">
+                <Field 
+                  label="Password" 
+                  type={showPassword ? "text" : "password"} 
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  autoComplete="current-password"
+                />
+                <button 
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-[34px] text-xs font-semibold text-secondary hover:text-primary transition-colors focus:outline-none"
+                  tabIndex="-1"
+                >
+                  {showPassword ? "HIDE" : "SHOW"}
+                </button>
+              </div>
+            </>
+          ) : (
             <Field 
-              label="Password" 
-              type={showPassword ? "text" : "password"} 
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              label="Master Admin Key" 
+              type="password"
+              placeholder="Enter ADMIN_KEY"
+              value={adminKey}
+              onChange={(e) => setAdminKey(e.target.value)}
               required
-              autoComplete="current-password"
+              autoComplete="off"
+              ref={keyRef}
             />
-            <button 
-              type="button"
-              onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3 top-[34px] text-xs font-semibold text-secondary hover:text-primary transition-colors focus:outline-none"
-              tabIndex="-1"
-            >
-              {showPassword ? "HIDE" : "SHOW"}
-            </button>
-          </div>
+          )}
           
           <div className="mt-2">
             <Button 
@@ -90,13 +141,13 @@ export default function Login() {
               className="w-full justify-center"
               disabled={isLoading}
             >
-              {isLoading ? 'Signing in...' : 'Sign in'}
+              {isLoading ? 'Authenticating...' : mode === 'organizer' ? 'Sign in' : 'Authenticate with Key'}
             </Button>
           </div>
         </form>
         
-        <div className="mt-6 pt-6 border-t border-border-subtle text-center text-sm text-secondary">
-          <p>Need access? Contact your event administrator to provision an account.</p>
+        <div className="mt-6 pt-6 border-t border-border-subtle text-center text-xs text-secondary">
+          <p>Technitude Big Shot • Event Administration & Live Control</p>
         </div>
       </Card>
     </div>

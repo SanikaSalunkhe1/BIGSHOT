@@ -5,6 +5,7 @@ import LoadingState from '../../components/ui/LoadingState';
 import ErrorState from '../../components/ui/ErrorState';
 import EmptyState from '../../components/ui/EmptyState';
 import { fetchLeaderboard } from '../../lib/api/leaderboard';
+import { subscribeEvent } from '../../lib/socket';
 
 const ROWS_PER_PAGE = 10;
 const CYCLE_INTERVAL_SEC = 15;
@@ -12,6 +13,7 @@ const CYCLE_INTERVAL_SEC = 15;
 export default function Leaderboard() {
   const [viewState, setViewState] = useState('loading'); // loading | error | empty | normal
   const [data, setData] = useState([]);
+  const [eventId, setEventId] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [isAutoCyclePaused, setIsAutoCyclePaused] = useState(false);
@@ -25,9 +27,10 @@ export default function Leaderboard() {
   const loadStandings = useCallback(() => {
     fetchLeaderboard()
       .then((res) => {
-        setData(res.rows);
-        setLastUpdated(res.updatedAt);
-        setViewState('normal');
+        setData(res.rows || []);
+        if (res.eventId) setEventId(res.eventId);
+        setLastUpdated(res.updatedAt || 'Just now');
+        setViewState(res.rows && res.rows.length > 0 ? 'normal' : 'empty');
       })
       .catch(() => {
         setViewState('error');
@@ -35,23 +38,17 @@ export default function Leaderboard() {
   }, []);
 
   useEffect(() => {
-    let isMounted = true;
-    fetchLeaderboard()
-      .then((res) => {
-        if (!isMounted) return;
-        setData(res.rows);
-        setLastUpdated(res.updatedAt);
-        setViewState('normal');
-      })
-      .catch(() => {
-        if (!isMounted) return;
-        setViewState('error');
-      });
+    loadStandings();
+  }, [loadStandings]);
 
-    return () => {
-      isMounted = false;
-    };
-  }, []);
+  // Real-time Socket.IO subscription
+  useEffect(() => {
+    if (!eventId) return;
+    const unsubscribe = subscribeEvent(eventId, () => {
+      loadStandings();
+    });
+    return () => unsubscribe();
+  }, [eventId, loadStandings]);
 
   // Filter dataset by search (preserves global ranks)
   const filteredData = useMemo(() => {
