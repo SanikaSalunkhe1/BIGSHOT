@@ -12,10 +12,19 @@ export async function claimSeat({ roomCode, participantCode, claimSecret }) {
   if (claimSecret && typeof claimSecret === 'string' && claimSecret.trim()) {
     body.claimSecret = claimSecret.trim();
   }
-  return apiClient('/join/claim', {
+  const result = await apiClient('/join/claim', {
     method: 'POST',
     body
   });
+
+  if (result?.token) {
+    localStorage.setItem('bs_player_token', result.token);
+  }
+  if (result?.player) {
+    localStorage.setItem('bs_player_data', JSON.stringify(result.player));
+  }
+
+  return result;
 }
 
 /**

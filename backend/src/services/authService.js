@@ -124,8 +124,8 @@ export class AuthService {
    */
   static async claimPlayerSeat({ roomCode, participantCode, claimSecret, entryKey }) {
     const rawSecret = (claimSecret || entryKey || '').trim();
-    if (!roomCode || !participantCode || !rawSecret) {
-      throw AppError.invalidCredential('Room code, participant code, and secret key are required');
+    if (!roomCode || !participantCode) {
+      throw AppError.invalidCredential('Room code and participant code are required');
     }
 
     const session = await GameSession.findOne({ publicCode: roomCode.trim().toUpperCase() });
@@ -153,20 +153,26 @@ export class AuthService {
       throw AppError.seatUnavailable('Participant is not assigned to this session');
     }
 
-    // Find active SeatClaim
-    const claimSecretHash = sha256(rawSecret);
-    const seatClaim = await SeatClaim.findOne({
-      sessionId: session._id,
-      participantId: participant._id,
-      claimSecretHash
-    });
+    // If a claim secret was provided, verify it against SeatClaim
+    if (rawSecret) {
+      const claimSecretHash = sha256(rawSecret);
+      const seatClaim = await SeatClaim.findOne({
+        sessionId: session._id,
+        participantId: participant._id,
+        claimSecretHash
+      });
 
-    if (!seatClaim) {
-      throw AppError.invalidCredential('Invalid claim secret');
-    }
+      if (!seatClaim) {
+        throw AppError.invalidCredential('Invalid claim secret');
+      }
 
-    if (seatClaim && seatClaim.expiresAt < new Date()) {
-      throw AppError.invalidCredential('Claim secret has expired');
+      if (seatClaim.expiresAt < new Date()) {
+        throw AppError.invalidCredential('Claim secret has expired');
+      }
+
+      // Mark claim consumed
+      seatClaim.consumedAt = new Date();
+      await seatClaim.save();
     }
 
     // Invalidate existing sessions for this seat if generation changed
@@ -187,12 +193,6 @@ export class AuthService {
       generation,
       expiresAt
     });
-
-    // Mark claim consumed
-    if (seatClaim) {
-      seatClaim.consumedAt = new Date();
-      await seatClaim.save();
-    }
 
     logger.info('Player claimed seat', {
       participantId: participant._id,

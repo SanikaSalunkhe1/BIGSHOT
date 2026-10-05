@@ -192,8 +192,6 @@ export const playerLoginSchema = z.object({
   participantCode: participantCodeSchema,
   claimSecret: claimSecretSchema.optional(),
   entryKey: claimSecretSchema.optional()
-}).refine(data => Boolean(data.claimSecret || data.entryKey), {
-  message: 'Claim secret or entry key is required'
 });
 
 export const updateQuestionSchema = z.object({

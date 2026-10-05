@@ -8,15 +8,43 @@ const AuthContext = createContext(null);
 export const useAuth = () => useContext(AuthContext);
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState(() => {
+    try {
+      const cached = localStorage.getItem('bs_admin_user');
+      return cached ? JSON.parse(cached) : null;
+    } catch {
+      return null;
+    }
+  });
   const [loading, setLoading] = useState(true);
 
   const checkAuth = async () => {
     try {
-      const data = await apiClient('/auth/me', { method: 'GET' });
-      const resolvedUser = data?.organizer || data?.admin || data?.details || (data?.actorType ? data : null);
-      setUser(resolvedUser);
+      const adminToken = localStorage.getItem('bs_admin_token');
+      if (!adminToken) {
+        setUser(null);
+        localStorage.removeItem('bs_admin_user');
+        return;
+      }
+
+      const data = await apiClient('/auth/me', {
+        method: 'GET',
+        headers: { Authorization: `Bearer ${adminToken}` }
+      });
+
+      const isHostOrAdmin = data?.actorType === 'HOST' || data?.actorType === 'ADMIN' || data?.role === 'HOST' || data?.role === 'ADMIN' || !!data?.organizer || !!data?.admin;
+      if (isHostOrAdmin) {
+        const resolvedUser = data?.organizer || data?.admin || data?.details || (data?.actorType ? data : null);
+        setUser(resolvedUser);
+        localStorage.setItem('bs_admin_user', JSON.stringify(resolvedUser));
+      } else {
+        localStorage.removeItem('bs_admin_token');
+        localStorage.removeItem('bs_admin_user');
+        setUser(null);
+      }
     } catch (err) {
+      localStorage.removeItem('bs_admin_token');
+      localStorage.removeItem('bs_admin_user');
       setUser(null);
     } finally {
       setLoading(false);
@@ -29,18 +57,34 @@ export function AuthProvider({ children }) {
 
   const login = async (email, password) => {
     const data = await apiClient('/auth/login', { method: 'POST', body: { email, password } });
-    setUser(data?.organizer || data?.details || data);
+    if (data?.token) {
+      localStorage.setItem('bs_admin_token', data.token);
+    }
+    const resolvedUser = data?.organizer || data?.details || data;
+    setUser(resolvedUser);
+    localStorage.setItem('bs_admin_user', JSON.stringify(resolvedUser));
     return data;
   };
 
   const loginWithAdminKey = async (adminKey) => {
     const data = await apiClient('/auth/admin-login', { method: 'POST', body: { adminKey } });
-    setUser(data?.admin || data?.details || data);
+    if (data?.token) {
+      localStorage.setItem('bs_admin_token', data.token);
+    }
+    const resolvedUser = data?.admin || data?.details || data;
+    setUser(resolvedUser);
+    localStorage.setItem('bs_admin_user', JSON.stringify(resolvedUser));
     return data;
   };
 
   const logout = async () => {
-    await apiClient('/auth/logout', { method: 'POST' });
+    const adminToken = localStorage.getItem('bs_admin_token');
+    await apiClient('/auth/logout', {
+      method: 'POST',
+      headers: adminToken ? { Authorization: `Bearer ${adminToken}` } : {}
+    }).catch(() => {});
+    localStorage.removeItem('bs_admin_token');
+    localStorage.removeItem('bs_admin_user');
     setUser(null);
   };
 

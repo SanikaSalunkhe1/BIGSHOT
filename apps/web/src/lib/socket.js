@@ -19,7 +19,14 @@ export function getSocket() {
       reconnectionDelay: 500,
       reconnectionDelayMax: 5000,
       randomizationFactor: 0.5,
-      transports: ['websocket', 'polling']
+      transports: ['websocket', 'polling'],
+      auth: (cb) => {
+        const isAdmin = typeof window !== 'undefined' && window.location.pathname.startsWith('/admin');
+        const token = isAdmin
+          ? (localStorage.getItem('bs_admin_token') || localStorage.getItem('bs_player_token'))
+          : (localStorage.getItem('bs_player_token') || localStorage.getItem('bs_admin_token'));
+        cb({ token: token || undefined });
+      }
     });
 
     socketInstance.on('connect', () => {
