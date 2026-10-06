@@ -10,7 +10,8 @@ let clockSynced = false;
  */
 export function getSocket() {
   if (!socketInstance) {
-    socketInstance = io({
+    const socketUrl = import.meta.env.VITE_API_URL || undefined;
+    socketInstance = io(socketUrl, {
       path: '/socket.io',
       withCredentials: true,
       autoConnect: true,
