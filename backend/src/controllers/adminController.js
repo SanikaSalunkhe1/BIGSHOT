@@ -138,7 +138,7 @@ export class AdminController {
 
       const sessions = await GameSession.find(filter)
         .sort({ createdAt: -1 })
-        .limit(Number(limit));
+        .limit(Math.min(Number(limit) || 50, 100));
 
       res.json({
         data: sessions,

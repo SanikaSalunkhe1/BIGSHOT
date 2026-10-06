@@ -56,7 +56,7 @@ export async function seedSyntheticEventAndData() {
     )
   );
 
-  // 4. Create 5 Primary MCQs + 2 Reserve MCQs
+  // 4. Create 7 Primary MCQs + 2 Reserve MCQs
   const questionFixtures = [
     {
       qId: 'Q01',
@@ -118,6 +118,30 @@ export async function seedSyntheticEventAndData() {
       correctOptionId: 'B',
       explanation: 'Isolation ensures that concurrent transactions do not interfere with each other.'
     },
+    {
+      qId: 'Q06',
+      prompt: 'What does API stand for?',
+      options: [
+        { id: 'A', text: 'Application Programming Interface' },
+        { id: 'B', text: 'Advanced Program Integration' },
+        { id: 'C', text: 'Application Process Interface' },
+        { id: 'D', text: 'Automated Programming Interface' }
+      ],
+      correctOptionId: 'A',
+      explanation: 'API stands for Application Programming Interface.'
+    },
+    {
+      qId: 'Q07',
+      prompt: 'Which sorting algorithm has an average time complexity of O(N log N)?',
+      options: [
+        { id: 'A', text: 'Bubble Sort' },
+        { id: 'B', text: 'Insertion Sort' },
+        { id: 'C', text: 'Merge Sort' },
+        { id: 'D', text: 'Selection Sort' }
+      ],
+      correctOptionId: 'C',
+      explanation: 'Merge sort consistently provides O(N log N) performance.'
+    },
     // Reserve Questions
     {
       qId: 'Q06_RES',
@@ -160,8 +184,8 @@ export async function seedSyntheticEventAndData() {
     )
   );
 
-  const primaryQVs = qvDocs.slice(0, 5);
-  const reserveQVs = qvDocs.slice(5);
+  const primaryQVs = qvDocs.slice(0, 7);
+  const reserveQVs = qvDocs.slice(7);
 
   // 5. Create QuestionSet
   const questionSet = await QuestionSet.create({

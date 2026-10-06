@@ -185,9 +185,9 @@ export class SessionService {
       const seat = session.seats[seatIndex];
       seat.credentialGeneration += 1;
       session.markModified('seats');
-      
+
       const rawSecret = generateSecureToken(16); // 128-bit secret
-      
+
       const newClaim = new SeatClaim({
         sessionId: session._id,
         participantId: seat.participantId,

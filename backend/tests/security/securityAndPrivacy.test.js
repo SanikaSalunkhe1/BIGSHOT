@@ -71,7 +71,7 @@ describe('Security & Information Secrecy Tests', () => {
     await request(app)
       .post(`/api/v1/admin/sessions/${sessionId}/start`)
       .set('Authorization', `Bearer ${hostToken}`)
-      .send({ commandId: crypto.randomUUID(), expectedVersion: 7 });
+      .send({ commandId: crypto.randomUUID() });
   });
 
   it('never leaks correct answer key or explanation before settlement', async () => {

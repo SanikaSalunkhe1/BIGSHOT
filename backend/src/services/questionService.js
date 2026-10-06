@@ -40,7 +40,7 @@ export class QuestionService {
 
     return await QuestionVersion.find(filter)
       .sort({ createdAt: -1 })
-      .limit(Number(limit));
+      .limit(Math.min(Number(limit) || 50, 100));
   }
 
   /**
@@ -112,7 +112,7 @@ export class QuestionService {
       .populate('fiveQuestionVersionIds')
       .populate('reserveQuestionVersionIds')
       .sort({ createdAt: -1 })
-      .limit(Number(limit));
+      .limit(Math.min(Number(limit) || 50, 100));
   }
 
   /**
@@ -259,18 +259,19 @@ export class QuestionService {
    * Fetches a random frozen snapshot of questions from the database.
    */
   static async getRandomFrozenQuestionSnapshot() {
-    // Fetch all published questions
-    const allQuestions = await QuestionVersion.find({ status: 'PUBLISHED' });
+    const requiredCount = GAME_RULES.TOTAL_ROUNDS + 2;
+    // Use MongoDB aggregation to sample efficiently without loading the entire collection into memory
+    const allQuestions = await QuestionVersion.aggregate([
+      { $match: { status: 'PUBLISHED' } },
+      { $sample: { size: requiredCount } }
+    ]);
     
-    if (allQuestions.length < GAME_RULES.TOTAL_ROUNDS + 2) {
-      throw AppError.invalidInput(`Not enough published questions in the database. Need at least ${GAME_RULES.TOTAL_ROUNDS + 2}.`);
+    if (allQuestions.length < requiredCount) {
+      throw AppError.invalidInput(`Not enough published questions in the database. Need at least ${requiredCount}.`);
     }
 
-    // Shuffle array
-    const shuffled = allQuestions.sort(() => 0.5 - Math.random());
-    
-    const primaryQuestionsData = shuffled.slice(0, GAME_RULES.TOTAL_ROUNDS);
-    const reserveQuestionsData = shuffled.slice(GAME_RULES.TOTAL_ROUNDS, GAME_RULES.TOTAL_ROUNDS + 2);
+    const primaryQuestionsData = allQuestions.slice(0, GAME_RULES.TOTAL_ROUNDS);
+    const reserveQuestionsData = allQuestions.slice(GAME_RULES.TOTAL_ROUNDS, requiredCount);
 
     const primaryQuestions = primaryQuestionsData.map((q, idx) => ({
       logicalRoundNumber: idx + 1,

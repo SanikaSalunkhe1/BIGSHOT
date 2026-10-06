@@ -47,6 +47,6 @@ export class AuditService {
 
     return await AuditEvent.find(filter)
       .sort({ timestamp: -1 })
-      .limit(limit);
+      .limit(Math.min(Number(limit) || 50, 200));
   }
 }

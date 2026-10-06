@@ -101,7 +101,7 @@ export class ParticipantService {
 
     const participants = await Participant.find(filter)
       .sort({ _id: 1 })
-      .limit(limit);
+      .limit(Math.min(Number(limit) || 50, 100));
 
     return participants;
   }
