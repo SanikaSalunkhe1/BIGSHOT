@@ -7,7 +7,7 @@ export class QuestionService {
   /**
    * Creates or versions a question.
    */
-  static async createQuestion({ questionId = null, prompt, options, correctOptionId, explanation = null, authorId = null }) {
+  static async createQuestion({ questionId = null, questionType = 'MCQ', difficulty = 'MEDIUM', topic = '', prompt, options, correctOptionId, explanation = null, authorId = null }) {
     const qId = questionId || `q-${generateSecureToken(8)}`;
 
     // Find latest version if questionId provided
@@ -17,6 +17,9 @@ export class QuestionService {
     const qv = await QuestionVersion.create({
       questionId: qId,
       version,
+      questionType,
+      difficulty,
+      topic: topic.trim(),
       prompt: prompt.trim(),
       options: options.map(o => ({ id: o.id.toUpperCase(), text: o.text.trim() })),
       correctOptionId: correctOptionId.toUpperCase(),
@@ -54,12 +57,15 @@ export class QuestionService {
   /**
    * Updates a draft question or creates a new version if already published.
    */
-  static async updateQuestion(id, { prompt, options, correctOptionId, explanation, status }) {
+  static async updateQuestion(id, { prompt, options, correctOptionId, explanation, status, questionType, difficulty, topic }) {
     const q = await QuestionVersion.findById(id);
     if (!q) {
       throw AppError.notFound('Question not found');
     }
 
+    if (questionType) q.questionType = questionType;
+    if (difficulty) q.difficulty = difficulty;
+    if (topic !== undefined) q.topic = topic.trim();
     if (prompt) q.prompt = prompt.trim();
     if (options) q.options = options.map(o => ({ id: o.id.toUpperCase(), text: o.text.trim() }));
     if (correctOptionId) q.correctOptionId = correctOptionId.toUpperCase();
@@ -218,6 +224,9 @@ export class QuestionService {
       questionVersionId: String(q._id),
       questionId: q.questionId,
       version: q.version,
+      questionType: q.questionType,
+      difficulty: q.difficulty,
+      topic: q.topic,
       prompt: q.prompt,
       options: q.options.map(o => ({ id: o.id, text: o.text })),
       correctOptionId: q.correctOptionId,
@@ -228,6 +237,9 @@ export class QuestionService {
       questionVersionId: String(q._id),
       questionId: q.questionId,
       version: q.version,
+      questionType: q.questionType,
+      difficulty: q.difficulty,
+      topic: q.topic,
       prompt: q.prompt,
       options: q.options.map(o => ({ id: o.id, text: o.text })),
       correctOptionId: q.correctOptionId,

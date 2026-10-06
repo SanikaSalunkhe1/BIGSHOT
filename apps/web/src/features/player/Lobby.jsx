@@ -457,6 +457,29 @@ export default function Lobby() {
         </div>
         
         <Card className="p-6">
+          {(question?.topic || question?.difficulty || question?.questionType) && (
+            <div className="flex flex-wrap gap-2 mb-3">
+              {question?.questionType && (
+                <span className="text-xs font-mono px-2 py-1 bg-accent/20 text-accent rounded uppercase">
+                  {question.questionType.replace('_', ' ')}
+                </span>
+              )}
+              {question?.difficulty && (
+                <span className={`text-xs font-mono px-2 py-1 rounded uppercase ${
+                  question.difficulty === 'EASY' ? 'bg-success/20 text-success' : 
+                  question.difficulty === 'MEDIUM' ? 'bg-warning/20 text-warning' : 
+                  'bg-destructive/20 text-destructive'
+                }`}>
+                  {question.difficulty}
+                </span>
+              )}
+              {question?.topic && (
+                <span className="text-xs font-mono px-2 py-1 bg-primary/10 text-secondary rounded">
+                  {question.topic}
+                </span>
+              )}
+            </div>
+          )}
           <h2 className="text-xl md:text-2xl font-semibold mb-6 text-primary">
             {question?.prompt || 'Question loading...'}
           </h2>

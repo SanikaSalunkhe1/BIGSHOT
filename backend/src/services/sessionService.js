@@ -309,6 +309,9 @@ export class SessionService {
         attemptNumber: 1,
         questionSnapshot: {
           questionVersionId: round1Question.questionVersionId,
+          questionType: round1Question.questionType,
+          difficulty: round1Question.difficulty,
+          topic: round1Question.topic,
           prompt: round1Question.prompt,
           options: round1Question.options,
           correctOptionId: round1Question.correctOptionId,

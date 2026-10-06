@@ -624,6 +624,9 @@ export class GameplayService {
         attemptNumber: 1,
         questionSnapshot: {
           questionVersionId: nextQuestion.questionVersionId,
+          questionType: nextQuestion.questionType,
+          difficulty: nextQuestion.difficulty,
+          topic: nextQuestion.topic,
           prompt: nextQuestion.prompt,
           options: nextQuestion.options,
           correctOptionId: nextQuestion.correctOptionId,

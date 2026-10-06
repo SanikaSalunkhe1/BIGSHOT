@@ -58,6 +58,9 @@ participantSchema.index({ eventId: 1, activeSessionId: 1 });
 const questionVersionSchema = new Schema({
   questionId: { type: String, required: true, index: true },
   version: { type: Number, required: true, default: 1 },
+  questionType: { type: String, enum: ['MCQ', 'TRUE_FALSE', 'SCENARIO'], default: 'MCQ' },
+  difficulty: { type: String, enum: ['EASY', 'MEDIUM', 'HARD'], default: 'MEDIUM' },
+  topic: { type: String, trim: true },
   prompt: { type: String, required: true, trim: true },
   options: [{
     id: { type: String, required: true, enum: ['A', 'B', 'C', 'D'] },
@@ -263,6 +266,9 @@ const groupQuestionHistorySchema = new Schema({
     roundNumber: { type: Number, required: true },
     questionVersionId: { type: Schema.Types.ObjectId, ref: 'QuestionVersion', required: true },
     questionId: { type: String, required: true },
+    questionType: { type: String },
+    difficulty: { type: String },
+    topic: { type: String },
     prompt: { type: String },
     options: [{ id: String, text: String }],
     correctOptionId: String,
