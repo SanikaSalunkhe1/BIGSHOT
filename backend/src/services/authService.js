@@ -1,5 +1,5 @@
 import bcrypt from 'bcryptjs';
-import { Organizer, AuthSession, Participant, GameSession, SeatClaim, Event } from '../models/index.js';
+import { Organizer, AuthSession, Participant, GameSession, SeatClaim, Event, Outbox } from '../models/index.js';
 import { ACTOR_TYPES, PHASES } from '../config/constants.js';
 import { config } from '../config/env.js';
 import { AppError } from '../errors/AppError.js';
@@ -199,6 +199,19 @@ export class AuthService {
       sessionId: session._id,
       roomCode: session.publicCode
     });
+
+    try {
+      session.stateVersion += 1;
+      await session.save();
+      await Outbox.create([{
+        aggregateId: String(session._id),
+        stateVersion: session.stateVersion,
+        eventType: 'SESSION_UPDATED',
+        payload: { phase: session.phase }
+      }]);
+    } catch (err) {
+      logger.error('Failed to dispatch outbox event after claim seat', { error: err.message });
+    }
 
     return {
       token,

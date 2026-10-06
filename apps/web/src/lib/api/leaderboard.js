@@ -16,7 +16,7 @@ export async function fetchLeaderboard(slug = 'technitude-2026') {
           name: row.displayName || row.name,
           lives: row.finalLives ?? row.lives ?? 0,
           correct: row.correctCount ?? row.correct ?? 0,
-          totalRounds: row.totalRounds ?? 5,
+          totalRounds: row.totalRounds ?? 7,
           timeMs: row.totalTimeMs ?? row.timeMs ?? 0,
         })),
         updatedAt: data.updatedAt 

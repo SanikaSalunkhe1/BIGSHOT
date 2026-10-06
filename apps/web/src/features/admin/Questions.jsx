@@ -199,8 +199,8 @@ export default function Questions() {
       if (exists) {
         return { ...prev, fiveQuestionVersionIds: prev.fiveQuestionVersionIds.filter(id => id !== qvId) };
       }
-      if (prev.fiveQuestionVersionIds.length >= 5) {
-        alert('You can only select exactly 5 primary questions for a set.');
+      if (prev.fiveQuestionVersionIds.length >= 7) {
+        alert('You can only select exactly 7 primary questions for a set.');
         return prev;
       }
       // Cannot be in reserve
@@ -237,8 +237,8 @@ export default function Questions() {
       alert('Set title is required.');
       return;
     }
-    if (setForm.fiveQuestionVersionIds.length !== 5) {
-      alert('Must select exactly 5 primary questions.');
+    if (setForm.fiveQuestionVersionIds.length !== 7) {
+      alert('Must select exactly 7 primary questions.');
       return;
     }
     if (setForm.reserveQuestionVersionIds.length < 1) {
@@ -582,8 +582,8 @@ export default function Questions() {
 
               {/* Selection Summary */}
               <div className="flex gap-4 p-3 bg-canvas border border-border-subtle rounded text-xs font-semibold">
-                <span className={setForm.fiveQuestionVersionIds.length === 5 ? 'text-success' : 'text-warning'}>
-                  Primary Questions: {setForm.fiveQuestionVersionIds.length} / 5 selected
+                <span className={setForm.fiveQuestionVersionIds.length === 7 ? 'text-success' : 'text-warning'}>
+                  Primary Questions: {setForm.fiveQuestionVersionIds.length} / 7 selected
                 </span>
                 <span className={setForm.reserveQuestionVersionIds.length >= 1 ? 'text-success' : 'text-warning'}>
                   Reserve Questions: {setForm.reserveQuestionVersionIds.length} selected

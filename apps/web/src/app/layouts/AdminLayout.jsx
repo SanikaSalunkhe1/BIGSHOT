@@ -1,5 +1,6 @@
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../../features/admin/AuthGuard';
+import Navbar from '../../components/ui/Navbar';
 
 export default function AdminLayout() {
   const location = useLocation();
@@ -16,7 +17,9 @@ export default function AdminLayout() {
   ];
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row bg-canvas">
+    <div className="min-h-screen flex flex-col bg-canvas">
+      <Navbar />
+      <div className="flex-1 flex flex-col lg:flex-row">
       {/* Mobile Top Navigation */}
       <div className="lg:hidden bg-panel border-b border-border-subtle p-3 flex items-center justify-between overflow-x-auto gap-2">
         <span className="font-display font-bold text-sm text-primary pr-2">Admin</span>
@@ -82,6 +85,7 @@ export default function AdminLayout() {
       <main className="flex-1 flex flex-col max-w-[1440px] mx-auto p-4 md:p-6 lg:p-8 w-full">
         <Outlet />
       </main>
+      </div>
     </div>
   );
 }

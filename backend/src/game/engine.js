@@ -260,15 +260,15 @@ export function calculateSettlement({
   const targetIsCorrect = targetResponse ? targetResponse.isCorrect : false;
 
   if (targetIsCorrect) {
-    // MISS: target was correct -> no life transfer
+    // MISS: target was correct -> Big Shot loses 1 life
     return {
       outcome: GUESS_OUTCOMES.MISS,
       targetParticipantId: targetIdStr,
       lifeDeltas: {
-        [bigShotIdStr]: 0,
+        [bigShotIdStr]: -1,
         [targetIdStr]: 0
       },
-      reason: 'Target answered correctly. Guess missed. Lives remain unchanged.'
+      reason: 'Target answered correctly. Guess missed. Big Shot loses 1 life.'
     };
   } else {
     // HIT: target was incorrect -> Big Shot +1, Target -1
@@ -304,11 +304,6 @@ export function applyLifeDeltas(seats, lifeDeltas = {}) {
       currentLives: newLives
     };
   });
-
-  const totalLives = updatedSeats.reduce((sum, s) => sum + s.currentLives, 0);
-  if (totalLives !== GAME_RULES.TOTAL_STARTING_LIVES) {
-    throw new Error(`Invariant violation: Total lives changed from ${GAME_RULES.TOTAL_STARTING_LIVES} to ${totalLives}`);
-  }
 
   return updatedSeats;
 }
@@ -416,13 +411,8 @@ export function assertGameInvariants({
   responses = [],
   roundNumber = 1
 }) {
-  if (!seats || seats.length !== GAME_RULES.TOTAL_PLAYERS) {
-    throw new Error(`Invariant: Room must have exactly ${GAME_RULES.TOTAL_PLAYERS} seats. Found: ${seats?.length}`);
-  }
-
-  const totalLives = seats.reduce((acc, s) => acc + s.currentLives, 0);
-  if (totalLives !== GAME_RULES.TOTAL_STARTING_LIVES) {
-    throw new Error(`Invariant: Total room lives must be ${GAME_RULES.TOTAL_STARTING_LIVES}. Found: ${totalLives}`);
+  if (!seats || seats.length < GAME_RULES.MIN_PLAYERS || seats.length > GAME_RULES.MAX_PLAYERS) {
+    throw new Error(`Invariant: Room must have between ${GAME_RULES.MIN_PLAYERS} and ${GAME_RULES.MAX_PLAYERS} seats. Found: ${seats?.length}`);
   }
 
   for (const seat of seats) {

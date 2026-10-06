@@ -153,14 +153,15 @@ export class GameplayService {
         expiresAt: new Date(Date.now() + 48 * 60 * 60 * 1000)
       }).save({ session: mongoSession });
 
-      // 10. Check if all 6 answers received
+      // 10. Check if all answers received
       const actualCount = await Response.countDocuments({
         sessionId: session._id,
         roundAttemptId: attempt._id
       }).session(mongoSession);
 
-      if (actualCount >= GAME_RULES.TOTAL_PLAYERS || session.submittedCount >= GAME_RULES.TOTAL_PLAYERS) {
-        session.submittedCount = GAME_RULES.TOTAL_PLAYERS;
+      const totalPlayers = session.seats.length;
+      if (actualCount >= totalPlayers || session.submittedCount >= totalPlayers) {
+        session.submittedCount = totalPlayers;
         await GameplayService.resolveAnswerPhaseClosureInternal(session, attempt, mongoSession);
       } else {
         await session.save({ session: mongoSession });
@@ -172,7 +173,7 @@ export class GameplayService {
           eventType: 'ANSWER_SUBMITTED',
           payload: {
             submittedCount: session.submittedCount,
-            totalPlayers: GAME_RULES.TOTAL_PLAYERS
+            totalPlayers: totalPlayers
           }
         }], { session: mongoSession });
       }
@@ -237,7 +238,7 @@ export class GameplayService {
         await Response.insertMany(timeoutDocs, { session: mongoSession });
       }
 
-      session.submittedCount = GAME_RULES.TOTAL_PLAYERS;
+      session.submittedCount = session.seats.length;
       await GameplayService.resolveAnswerPhaseClosureInternal(session, attempt, mongoSession);
 
       logger.info('Answer phase closed by timeout', {
@@ -261,6 +262,15 @@ export class GameplayService {
       sessionId: session._id,
       roundAttemptId: attempt._id
     }).session(mongoSession);
+
+    // Update Big Shot to the one who gave the correct answer quickest
+    const correctResponses = allResponses.filter(r => r.isCorrect);
+    if (correctResponses.length > 0) {
+      correctResponses.sort((a, b) => a.responseTimeMs - b.responseTimeMs);
+      const fastestCorrect = correctResponses[0];
+      session.bigShotParticipantId = fastestCorrect.participantId;
+      await session.save({ session: mongoSession });
+    }
 
     const eligibleTargets = determineEligibleTargets(session.seats, session.bigShotParticipantId);
     const hasWrongTarget = hasIncorrectEligibleTarget(allResponses, eligibleTargets);
@@ -605,7 +615,7 @@ export class GameplayService {
       const nextRoundNumber = session.currentRoundNumber + 1;
       const participantIds = session.seats.map(s => String(s.participantId));
 
-      // Assign question for the 6-player group for next round
+      // Assign question for the participant group for next round
       const nextQuestion = await QuestionAssignmentService.assignQuestionForGroup({
         groupId: String(session._id),
         sessionId: session._id,
@@ -733,7 +743,7 @@ export class GameplayService {
       }
     }
 
-    // Insert 6 Result documents
+    // Insert Result documents
     const resultDocs = Array.from(participantMetrics.values()).map(m => ({
       eventId: session.eventId,
       sessionId: session._id,
@@ -786,6 +796,6 @@ export class GameplayService {
       payload: { eventId: String(session.eventId) }
     }], { session: mongoSession });
 
-    logger.info('Game session completed atomically with 6 results', { sessionId: session._id });
+    logger.info(`Game session completed atomically with ${session.seats.length} results`, { sessionId: session._id });
   }
 }

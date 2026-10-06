@@ -46,15 +46,15 @@ export const QUESTION_SET_STATUS = Object.freeze({
 });
 
 export const GAME_RULES = Object.freeze({
-  TOTAL_PLAYERS: 6,
-  TOTAL_ROUNDS: 5,
+  MIN_PLAYERS: 4,
+  MAX_PLAYERS: 6,
+  TOTAL_ROUNDS: 7,
   STARTING_LIVES_PER_PLAYER: 5,
-  TOTAL_STARTING_LIVES: 30,
   DEFAULT_ANSWER_DURATION_MS: 30000, // 30 seconds
   DEFAULT_GUESS_DURATION_MS: 20000,  // 20 seconds
   MAX_LIVES: 10,
   MIN_LIVES: 0,
-  RULES_VERSION: '1.0.0'
+  RULES_VERSION: '1.1.0'
 });
 
 export const ROOM_CODE_CHARSET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // collision-resistant & visually unambiguous

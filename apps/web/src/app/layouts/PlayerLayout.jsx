@@ -1,10 +1,12 @@
 import { Outlet } from 'react-router-dom';
 import ConnectionBanner from '../../components/ui/ConnectionBanner';
+import Navbar from '../../components/ui/Navbar';
 
 export default function PlayerLayout() {
   return (
     <div className="min-h-[100dvh] flex flex-col bg-canvas relative">
       <ConnectionBanner status="connected" />
+      <Navbar />
       <header className="h-[56px] flex-shrink-0 bg-panel border-b border-border-subtle flex items-center justify-between px-4 sticky top-0 z-10">
         <div className="font-mono text-secondary text-sm font-semibold">ROOM: DEMO01</div>
         <div className="flex items-center gap-2 text-sm font-medium text-secondary">

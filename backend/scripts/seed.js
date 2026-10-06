@@ -16,6 +16,7 @@ import {
   QuestionSet
 } from '../src/models/index.js';
 import { ACTOR_TYPES, QUESTION_SET_STATUS } from '../src/config/constants.js';
+import { technicalQuestionsPool } from '../src/scripts/questionsData.js';
 
 export async function runSeed({ mongoUri = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/bigshot', silent = false } = {}) {
   const log = (...args) => {
@@ -101,92 +102,16 @@ export async function runSeed({ mongoUri = process.env.MONGODB_URI || 'mongodb:/
   }
 
   // 4. Seed Questions (5 Primary + 2 Reserve)
-  const questionFixtures = [
-    {
-      qId: 'Q01',
-      prompt: 'What does CSS stand for in web technology?',
-      options: [
-        { id: 'A', text: 'Computer Style Sheets' },
-        { id: 'B', text: 'Cascading Style Sheets' },
-        { id: 'C', text: 'Creative Style System' },
-        { id: 'D', text: 'Colorful Style Sheets' }
-      ],
-      correctOptionId: 'B',
-      explanation: 'CSS stands for Cascading Style Sheets.'
-    },
-    {
-      qId: 'Q02',
-      prompt: 'Which data structure follows the First-In, First-Out (FIFO) principle?',
-      options: [
-        { id: 'A', text: 'Stack' },
-        { id: 'B', text: 'Queue' },
-        { id: 'C', text: 'Binary Tree' },
-        { id: 'D', text: 'Hash Map' }
-      ],
-      correctOptionId: 'B',
-      explanation: 'A Queue operates under FIFO principle.'
-    },
-    {
-      qId: 'Q03',
-      prompt: 'In cryptographic hash functions, what is the output length of SHA-256 in bits?',
-      options: [
-        { id: 'A', text: '128 bits' },
-        { id: 'B', text: '256 bits' },
-        { id: 'C', text: '512 bits' },
-        { id: 'D', text: '1024 bits' }
-      ],
-      correctOptionId: 'B',
-      explanation: 'SHA-256 produces a 256-bit hash digest.'
-    },
-    {
-      qId: 'Q04',
-      prompt: 'What is the primary transport protocol used by WebSocket connections?',
-      options: [
-        { id: 'A', text: 'UDP' },
-        { id: 'B', text: 'TCP' },
-        { id: 'C', text: 'ICMP' },
-        { id: 'D', text: 'SCTP' }
-      ],
-      correctOptionId: 'B',
-      explanation: 'WebSockets operate over a single, long-lived TCP connection.'
-    },
-    {
-      qId: 'Q05',
-      prompt: 'In ACID properties of database transactions, what does the letter "I" represent?',
-      options: [
-        { id: 'A', text: 'Integrity' },
-        { id: 'B', text: 'Isolation' },
-        { id: 'C', text: 'Immutable' },
-        { id: 'D', text: 'Indexed' }
-      ],
-      correctOptionId: 'B',
-      explanation: 'Isolation ensures that concurrent transactions do not interfere with each other.'
-    },
-    {
-      qId: 'Q06_RES',
-      prompt: 'Which HTTP response status code represents "409 Conflict"?',
-      options: [
-        { id: 'A', text: '400 Bad Request' },
-        { id: 'B', text: '404 Not Found' },
-        { id: 'C', text: '409 Conflict' },
-        { id: 'D', text: '422 Unprocessable Entity' }
-      ],
-      correctOptionId: 'C',
-      explanation: '409 indicates a request conflict with the current state of the resource.'
-    },
-    {
-      qId: 'Q07_RES',
-      prompt: 'What is the time complexity of searching an element in a balanced Binary Search Tree?',
-      options: [
-        { id: 'A', text: 'O(1)' },
-        { id: 'B', text: 'O(log N)' },
-        { id: 'C', text: 'O(N)' },
-        { id: 'D', text: 'O(N log N)' }
-      ],
-      correctOptionId: 'B',
-      explanation: 'A balanced BST provides O(log N) search complexity.'
-    }
-  ];
+  const questionFixtures = technicalQuestionsPool.map(q => ({
+    qId: q.questionId,
+    prompt: q.prompt,
+    options: q.options,
+    correctOptionId: q.correctOptionId,
+    explanation: q.explanation,
+    questionType: q.questionType || 'MCQ',
+    difficulty: q.difficulty || 'MEDIUM',
+    topic: q.topic || 'General'
+  }));
 
   const qvDocs = [];
   for (const q of questionFixtures) {
@@ -199,6 +124,9 @@ export async function runSeed({ mongoUri = process.env.MONGODB_URI || 'mongodb:/
         options: q.options,
         correctOptionId: q.correctOptionId,
         explanation: q.explanation,
+        questionType: q.questionType,
+        difficulty: q.difficulty,
+        topic: q.topic,
         authorId: admin._id,
         status: 'PUBLISHED'
       });

@@ -128,12 +128,12 @@ export default function Lobby() {
 
   // Handle Live Answer Submit
   const handleAnswerSubmit = async () => {
-    if (!liveState || !selectedOptionId || !liveState.roundAttemptId) return;
+    if (!liveState || !selectedOptionId || !liveState.currentRoundAttemptId) return;
     setIsSubmitting(true);
     soundFx.playUiClick();
     try {
       await submitPlayerAnswer(liveState.sessionId, {
-        roundAttemptId: liveState.roundAttemptId,
+        roundAttemptId: liveState.currentRoundAttemptId,
         optionId: selectedOptionId
       });
       setActionSuccessMsg('Answer locked in securely!');
@@ -147,12 +147,12 @@ export default function Lobby() {
 
   // Handle Live Big Shot Guess
   const handleGuessSubmit = async () => {
-    if (!liveState || !selectedTargetId || !liveState.roundAttemptId) return;
+    if (!liveState || !selectedTargetId || !liveState.currentRoundAttemptId) return;
     setIsSubmitting(true);
     soundFx.playUiClick();
     try {
       await submitBigShotGuess(liveState.sessionId, {
-        roundAttemptId: liveState.roundAttemptId,
+        roundAttemptId: liveState.currentRoundAttemptId,
         targetParticipantId: selectedTargetId
       });
       setActionSuccessMsg('Big Shot guess submitted!');
@@ -379,13 +379,15 @@ export default function Lobby() {
     currentRoundNumber,
     totalRounds,
     seats = [],
-    me,
     question,
     ownSubmission,
     guessPhaseInfo,
     settlementResult,
     finalRankings
   } = liveState;
+
+  const me = seats.find(s => s.isSelf) || {};
+
 
   // Render Phase: LOBBY / WAITING
   if (phase === 'LOBBY' || phase === 'WAITING') {

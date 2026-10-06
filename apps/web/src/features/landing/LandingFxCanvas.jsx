@@ -40,7 +40,7 @@ export default function LandingFxCanvas({ triggerStrikeRef, onStrikeComplete, is
     let lastAmbientFlashTime = Date.now();
 
     // 1. Generate Light Ambient Fire Fumes in the Background
-    const FUME_COUNT = 24;
+    const FUME_COUNT = 8;
     for (let i = 0; i < FUME_COUNT; i++) {
       fireFumes.push({
         x: Math.random() * width,
@@ -59,7 +59,7 @@ export default function LandingFxCanvas({ triggerStrikeRef, onStrikeComplete, is
     }
 
     // 2. Generate Floating Burning Embers & Cyber Sparkles
-    for (let i = 0; i < 65; i++) {
+    for (let i = 0; i < 20; i++) {
       particles.push({
         x: Math.random() * width,
         y: Math.random() * height,
@@ -130,7 +130,7 @@ export default function LandingFxCanvas({ triggerStrikeRef, onStrikeComplete, is
       }
 
       // Generate 3D Obsidian / Cyber Rock Shards exploding outward
-      const shardCount = 50;
+      const shardCount = 12;
       shards = [];
       for (let i = 0; i < shardCount; i++) {
         const angle = Math.random() * Math.PI * 2;
@@ -166,12 +166,11 @@ export default function LandingFxCanvas({ triggerStrikeRef, onStrikeComplete, is
       // Expanding Shockwaves
       shockwaves.push(
         { x: originX, y: originY, radius: 10, maxRadius: Math.max(width, height) * 0.7, speed: 24, alpha: 0.85, color: '#52C22E', width: 3.5 },
-        { x: originX, y: originY, radius: 5, maxRadius: Math.max(width, height) * 0.5, speed: 18, alpha: 0.75, color: '#78C26C', width: 2.5 },
-        { x: originX, y: originY, radius: 2, maxRadius: Math.max(width, height) * 0.3, speed: 14, alpha: 0.65, color: '#D49020', width: 2.0 }
+        { x: originX, y: originY, radius: 5, maxRadius: Math.max(width, height) * 0.5, speed: 18, alpha: 0.75, color: '#78C26C', width: 2.5 }
       );
 
       // High velocity sparks & embers
-      for (let i = 0; i < 90; i++) {
+      for (let i = 0; i < 30; i++) {
         const angle = Math.random() * Math.PI * 2;
         const speed = 2.5 + Math.random() * 12;
         particles.push({
@@ -189,7 +188,7 @@ export default function LandingFxCanvas({ triggerStrikeRef, onStrikeComplete, is
       }
 
       // Dense Explosive Fire Fumes burst
-      for (let i = 0; i < 28; i++) {
+      for (let i = 0; i < 10; i++) {
         const angle = Math.random() * Math.PI * 2;
         const dist = Math.random() * 40;
         fireFumes.push({
@@ -211,7 +210,7 @@ export default function LandingFxCanvas({ triggerStrikeRef, onStrikeComplete, is
       }
 
       // Radial laser fracture cracks shooting into web lines
-      const webRayCount = 12;
+      const webRayCount = 5;
       for (let w = 0; w < webRayCount; w++) {
         const rayAngle = (w / webRayCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.3;
         const rayDist = 200 + Math.random() * (Math.max(width, height) * 0.5);
@@ -388,8 +387,9 @@ export default function LandingFxCanvas({ triggerStrikeRef, onStrikeComplete, is
         rockGrad.addColorStop(0.5, '#151F18');
         rockGrad.addColorStop(1, '#080E0A');
         ctx.fillStyle = rockGrad;
+        // Optimized: Reduced shadow blur on shards
         ctx.shadowColor = s.glowColor;
-        ctx.shadowBlur = s.hasVein ? 14 : 4;
+        ctx.shadowBlur = s.hasVein ? 6 : 0;
         ctx.fill();
 
         ctx.strokeStyle = s.hasVein ? s.glowColor : '#3D5A42';
@@ -404,7 +404,7 @@ export default function LandingFxCanvas({ triggerStrikeRef, onStrikeComplete, is
           ctx.strokeStyle = '#75FF42';
           ctx.lineWidth = 2;
           ctx.shadowColor = '#75FF42';
-          ctx.shadowBlur = 8;
+          ctx.shadowBlur = 4; // Optimized
           ctx.stroke();
         }
 
@@ -428,8 +428,8 @@ export default function LandingFxCanvas({ triggerStrikeRef, onStrikeComplete, is
         ctx.strokeStyle = sw.color;
         ctx.globalAlpha = sw.alpha;
         ctx.lineWidth = sw.width;
-        ctx.shadowColor = sw.color;
-        ctx.shadowBlur = 18;
+        // Optimized: Remove heavy blur from shockwave
+        ctx.shadowBlur = 0;
         ctx.stroke();
         ctx.restore();
       }
@@ -447,8 +447,9 @@ export default function LandingFxCanvas({ triggerStrikeRef, onStrikeComplete, is
         ctx.save();
         ctx.lineWidth = bolt.width * bolt.life;
         ctx.strokeStyle = bolt.color;
+        // Optimized: Reduced blur
         ctx.shadowColor = bolt.glowColor;
-        ctx.shadowBlur = 20 * bolt.life;
+        ctx.shadowBlur = 8 * bolt.life;
         ctx.lineCap = 'round';
         ctx.lineJoin = 'miter';
 
@@ -487,8 +488,8 @@ export default function LandingFxCanvas({ triggerStrikeRef, onStrikeComplete, is
           ctx.arc(p.x, p.y, p.size * p.alpha, 0, Math.PI * 2);
           ctx.fillStyle = p.color;
           ctx.globalAlpha = Math.max(0, p.alpha);
-          ctx.shadowColor = p.color;
-          ctx.shadowBlur = 10;
+          // Optimized: Removed spark blur
+          ctx.shadowBlur = 0;
           ctx.fill();
           ctx.restore();
         } else if (p.isEmber) {
@@ -510,8 +511,8 @@ export default function LandingFxCanvas({ triggerStrikeRef, onStrikeComplete, is
           ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
           ctx.fillStyle = p.color;
           ctx.globalAlpha = Math.max(0, Math.min(1, currentAlpha));
-          ctx.shadowColor = p.color;
-          ctx.shadowBlur = 6;
+          // Optimized: Removed ember blur
+          ctx.shadowBlur = 0;
           ctx.fill();
           ctx.restore();
         }

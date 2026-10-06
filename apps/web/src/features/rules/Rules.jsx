@@ -17,16 +17,16 @@ export default function Rules() {
           How Bigshot Works
         </h1>
         <p className="text-lg text-secondary max-w-2xl mx-auto">
-          High-stakes elimination trivia with cyber roulette life transfer mechanics. 6 Contenders. 5 Rounds. 1 Bigshot.
+          High-stakes elimination trivia with cyber roulette life transfer mechanics. 4-6 Contenders. 7 Rounds. 1 Bigshot.
         </p>
       </header>
 
       {/* Core Invariants (4-Card Grid) */}
       <section className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <Card className="p-5 flex flex-col items-center text-center bg-panel/90 border-border-control">
-          <span className="font-display text-4xl font-extrabold text-accent">6</span>
+          <span className="font-display text-4xl font-extrabold text-accent">4-6</span>
           <span className="text-xs uppercase font-mono font-bold tracking-wider text-muted mt-1">Contenders</span>
-          <p className="text-xs text-secondary mt-2">6 concurrent players seated per match.</p>
+          <p className="text-xs text-secondary mt-2">4 to 6 concurrent players seated per match.</p>
         </Card>
 
         <Card className="p-5 flex flex-col items-center text-center bg-panel/90 border-border-control">
@@ -38,7 +38,7 @@ export default function Rules() {
         <Card className="p-5 flex flex-col items-center text-center bg-panel/90 border-border-control">
           <span className="font-display text-4xl font-extrabold text-accent">5 ♥</span>
           <span className="text-xs uppercase font-mono font-bold tracking-wider text-muted mt-1">Starting Lives</span>
-          <p className="text-xs text-secondary mt-2">Constant 30 lives pool conserved per room.</p>
+          <p className="text-xs text-secondary mt-2">Lives pool conserved strictly per room.</p>
         </Card>
 
         <Card className="p-5 flex flex-col items-center text-center bg-panel/90 border-accent/40 shadow-[0_0_15px_rgba(141,223,122,0.15)]">
@@ -63,7 +63,7 @@ export default function Rules() {
             <div>
               <h3 className="text-lg font-bold text-primary">Question Drop (30s)</h3>
               <p className="text-sm text-secondary mt-1">
-                The server simultaneously pushes the prompt and 4 options (A, B, C, D) to all 6 contender devices. Everyone, including the Big Shot, locks in their answer before the timer reaches zero.
+                The server simultaneously pushes the prompt and 4 options (A, B, C, D) to all contender devices. Everyone, including the Big Shot, locks in their answer before the timer reaches zero.
               </p>
             </div>
           </Card>
@@ -75,7 +75,7 @@ export default function Rules() {
             <div>
               <h3 className="text-lg font-bold text-primary">Instant Server Lock</h3>
               <p className="text-sm text-secondary mt-1">
-                When all 6 answers arrive or the 30-second deadline worker triggers, answers seal permanently on the server. Correctness remains strictly hidden to ensure zero cheating.
+                When all answers arrive or the 30-second deadline worker triggers, answers seal permanently on the server. Correctness remains strictly hidden to ensure zero cheating.
               </p>
             </div>
           </Card>
@@ -139,7 +139,7 @@ export default function Rules() {
               <span className="font-mono text-sm font-bold text-muted bg-white/5 px-2 py-0.5 rounded">3rd Priority</span>
               <div>
                 <strong className="text-primary text-sm">Total Response Time in Integer Milliseconds (Ascending)</strong>
-                <p className="text-xs text-muted mt-0.5">Sum of 5 valid answer response times. Faster responses win ties.</p>
+                <p className="text-xs text-muted mt-0.5">Sum of all valid answer response times. Faster responses win ties.</p>
               </div>
             </div>
           </div>
@@ -169,7 +169,7 @@ export default function Rules() {
           <Card className="p-5 bg-panel/80 border-border-subtle space-y-2">
             <CheckCircle2 className="w-6 h-6 text-accent" />
             <h4 className="font-semibold text-primary">Conserved Life Sum</h4>
-            <p className="text-xs text-secondary">A life is never awarded without an equal deduction. Total room lives remain exactly 30 at all times.</p>
+            <p className="text-xs text-secondary">A life is never awarded without an equal deduction. Total room lives remain constant at all times.</p>
           </Card>
         </div>
       </section>

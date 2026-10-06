@@ -89,7 +89,7 @@ export default function Results() {
           Tournament Results
         </h1>
         <p className="text-secondary text-sm">
-          5 rounds resolved. Standings have been recorded to the global leaderboard.
+          {sessionData?.ruleSnapshot?.totalRounds || 7} rounds resolved. Standings have been recorded to the global leaderboard.
         </p>
       </div>
 
@@ -104,7 +104,7 @@ export default function Results() {
                 {me.isBigShot && <RoleBadge role="Big Shot" />}
               </div>
               <p className="text-secondary text-xs">
-                Your performance in this 6-player arena match
+                Your performance in this arena match
               </p>
             </div>
 
@@ -130,7 +130,7 @@ export default function Results() {
       <Card className="overflow-hidden">
         <div className="p-4 border-b border-border-subtle flex items-center justify-between">
           <h2 className="font-display font-bold text-lg text-primary">Final Room Standings</h2>
-          <span className="text-xs text-secondary">6 Contestants</span>
+          <span className="text-xs text-secondary">{sortedSeats.length} Contestants</span>
         </div>
 
         <div className="overflow-x-auto">

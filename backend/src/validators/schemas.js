@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { PHASES, ACTOR_TYPES, QUESTION_SET_STATUS } from '../config/constants.js';
+import { PHASES, ACTOR_TYPES, QUESTION_SET_STATUS, GAME_RULES } from '../config/constants.js';
 
 // Base helper schemas
 export const uuidSchema = z.string().uuid({ message: 'Must be a valid UUID' });
@@ -149,7 +149,7 @@ export const createQuestionSchema = z.object({
 export const createQuestionSetSchema = z.object({
   title: z.string().min(1).max(120).transform(val => val.trim()),
   difficultyLabel: z.string().max(50).default('Standard'),
-  fiveQuestionVersionIds: z.array(z.string()).length(5, 'Must specify exactly 5 question versions'),
+  fiveQuestionVersionIds: z.array(z.string()).length(GAME_RULES.TOTAL_ROUNDS, `Must specify exactly ${GAME_RULES.TOTAL_ROUNDS} question versions`),
   reserveQuestionVersionIds: z.array(z.string()).min(1, 'Must specify at least 1 reserve question version')
 }).refine(data => {
   const allIds = [...data.fiveQuestionVersionIds, ...data.reserveQuestionVersionIds];
@@ -163,15 +163,11 @@ export const seatClaimSchema = z.object({
 
 // Session Creation
 export const createSessionSchema = z.object({
-  participantIds: z.array(z.string()).length(6, 'Must specify exactly 6 participant IDs'),
-  bigShotParticipantId: z.string().min(1, 'Big Shot participant ID is required'),
-  questionSetVersionId: z.string().min(1, 'Question set version ID is required'),
+  participantIds: z.array(z.string()).min(GAME_RULES.MIN_PLAYERS).max(GAME_RULES.MAX_PLAYERS),
   eventId: z.string().optional()
 }).refine(data => {
-  return new Set(data.participantIds).size === 6;
-}, { message: 'All 6 participants must be distinct' }).refine(data => {
-  return data.participantIds.includes(data.bigShotParticipantId);
-}, { message: 'Big Shot must be one of the 6 selected participants' });
+  return new Set(data.participantIds).size === data.participantIds.length;
+}, { message: 'All participants must be distinct' });
 
 // Auth Login (Organizer / Host)
 export const loginSchema = z.object({
@@ -205,7 +201,7 @@ export const updateQuestionSchema = z.object({
 export const updateQuestionSetSchema = z.object({
   title: z.string().min(1).max(120).optional().transform(val => val ? val.trim() : undefined),
   difficultyLabel: z.string().max(50).optional(),
-  fiveQuestionVersionIds: z.array(z.string()).length(5).optional(),
+  fiveQuestionVersionIds: z.array(z.string()).length(GAME_RULES.TOTAL_ROUNDS).optional(),
   reserveQuestionVersionIds: z.array(z.string()).min(1).optional(),
   status: z.enum([QUESTION_SET_STATUS.DRAFT, QUESTION_SET_STATUS.PUBLISHED, QUESTION_SET_STATUS.ARCHIVED]).optional()
 });

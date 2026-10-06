@@ -95,7 +95,7 @@ export default function Results() {
     setIsExporting(true);
 
     const headers = ['Rank', 'Participant Code', 'Display Name', 'Role', 'Final Lives', 'Correct Answers', 'Total Time (ms)', 'Total Time (s)'];
-    const rows = sessionDetail.results.map((r) => [
+    const rows = (sessionDetail.results || []).map((r) => [
       r.rank,
       `"${r.code}"`,
       `"${r.name.replace(/"/g, '""')}"`,
@@ -329,7 +329,7 @@ export default function Results() {
               title={`Session Standings — Room ${sessionDetail.roomCode}`}
               action={
                 <span className="text-[13px] text-muted font-mono">
-                  {sessionDetail.results.length} Scored Seats
+                  {sessionDetail.results?.length || 0} Scored Seats
                 </span>
               }
             />
@@ -363,7 +363,7 @@ export default function Results() {
                     </tr>
                   </thead>
                   <tbody>
-                    {sessionDetail.results.map((row) => (
+                    {(sessionDetail.results || []).map((row) => (
                       <tr
                         key={row.code}
                         className="min-h-[60px] border-b border-border-subtle last:border-b-0 hover:bg-hover transition-colors duration-140"
@@ -510,7 +510,7 @@ export default function Results() {
                 </div>
               ) : (
                 <p className="text-[14px] text-secondary">
-                  No ties occurred in this session. All 6 seats resolved strictly with distinct tournament scores.
+                  No ties occurred in this session. All seats resolved strictly with distinct tournament scores.
                 </p>
               )}
             </Card>
@@ -532,7 +532,7 @@ export default function Results() {
           <div className="p-3 rounded-[10px] bg-danger/10 border border-danger/30 text-[13px] text-danger space-y-1">
             <p className="font-semibold">This action will:</p>
             <ul className="list-disc list-inside space-y-0.5">
-              <li>Invalidate all 6 result rows from the global leaderboard.</li>
+              <li>Invalidate all result rows from the global leaderboard.</li>
               <li>Release scored participant attempt locks.</li>
               <li>Record an immutable void audit entry.</li>
             </ul>

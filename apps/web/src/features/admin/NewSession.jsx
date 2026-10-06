@@ -7,7 +7,6 @@ import Button from '../../components/ui/Button';
 import Dialog from '../../components/ui/Dialog';
 import {
   fetchWaitingPool,
-  fetchPublishedQuestionSets,
   createSession,
 } from '../../lib/api/admin';
 
@@ -16,13 +15,9 @@ export default function NewSession() {
 
   // Waiting pool & question sets loaded from API entrypoint
   const [waitingPool, setWaitingPool] = useState([]);
-  const [questionSets, setQuestionSets] = useState([]);
-  const [questionSetId, setQuestionSetId] = useState('');
 
   // Selected participant IDs (array of max 6 strings)
   const [selectedPlayerIds, setSelectedPlayerIds] = useState([]);
-  // Assigned Big Shot participant ID
-  const [bigShotId, setBigShotId] = useState('');
   // Warning message if trying to select a 7th player
   const [selectionWarning, setSelectionWarning] = useState('');
   // Creating room loading state
@@ -33,15 +28,9 @@ export default function NewSession() {
   // Fetch waiting pool & question sets on mount
   useEffect(() => {
     let isMounted = true;
-    Promise.all([fetchWaitingPool(), fetchPublishedQuestionSets()]).then(([pool, sets]) => {
+    Promise.all([fetchWaitingPool()]).then(([pool]) => {
       if (!isMounted) return;
       if (pool) setWaitingPool(pool);
-      if (sets) {
-        setQuestionSets(sets);
-        if (sets.length > 0) {
-          setQuestionSetId(sets[0].id);
-        }
-      }
     }).catch(err => {
       console.error('Failed to load initial data:', err);
       setSelectionWarning(`Failed to load data from backend: ${err.message}`);
@@ -59,14 +48,10 @@ export default function NewSession() {
     if (selectedPlayerIds.includes(id)) {
       // Deselect player
       setSelectedPlayerIds((prev) => prev.filter((pid) => pid !== id));
-      // If the deselect player was the Big Shot, unassign Big Shot
-      if (bigShotId === id) {
-        setBigShotId('');
-      }
     } else {
       // Check 6 player limit
       if (selectedPlayerIds.length >= 6) {
-        setSelectionWarning('A session requires exactly 6 participants. Deselect a participant first to add another.');
+        setSelectionWarning('A session can have a maximum of 6 participants. Deselect a participant first to add another.');
         return;
       }
       setSelectedPlayerIds((prev) => [...prev, id]);
@@ -75,18 +60,11 @@ export default function NewSession() {
 
   // Get selected participant objects
   const selectedPlayers = waitingPool.filter((p) => selectedPlayerIds.includes(p.id));
-  const selectedQuestionSet = questionSets.find((qs) => qs.id === questionSetId);
 
   // Unresolved blockers
   const blockers = [];
-  if (selectedPlayerIds.length < 6) {
-    blockers.push(`Select ${6 - selectedPlayerIds.length} more participant${6 - selectedPlayerIds.length === 1 ? '' : 's'} (6 required)`);
-  }
-  if (!bigShotId) {
-    blockers.push('Assign one participant as Big Shot');
-  }
-  if (!questionSetId) {
-    blockers.push('Select a published question set');
+  if (selectedPlayerIds.length < 4 || selectedPlayerIds.length > 6) {
+    blockers.push(`Select between 4 and 6 participants (Currently: ${selectedPlayerIds.length})`);
   }
 
   const isReadyToCreate = blockers.length === 0;
@@ -99,16 +77,13 @@ export default function NewSession() {
     try {
       const result = await createSession({
         participantIds: selectedPlayerIds,
-        bigShotParticipantId: bigShotId,
-        questionSetVersionId: questionSetId,
       });
 
       setCreatedRoom({
         roomCode: result.roomCode,
         id: result.id,
-        playerCount: 6,
-        bigShotName: selectedPlayers.find((p) => p.id === bigShotId)?.name,
-        questionSetName: selectedQuestionSet?.name,
+        playerCount: selectedPlayerIds.length,
+        questionSetName: 'Random Database Selection',
         seatSecrets: result.seatSecrets || [],
       });
     } catch (err) {
@@ -146,7 +121,6 @@ export default function NewSession() {
                     variant="ghost"
                     onClick={() => {
                       setSelectedPlayerIds([]);
-                      setBigShotId('');
                       setSelectionWarning('');
                     }}
                     className="text-[13px] min-h-[36px] px-[12px]"
@@ -177,7 +151,6 @@ export default function NewSession() {
               ) : (
                 waitingPool.map((player) => {
                   const isSelected = selectedPlayerIds.includes(player.id);
-                  const isBigShot = bigShotId === player.id;
 
                   return (
                     <button
@@ -210,14 +183,6 @@ export default function NewSession() {
 
                       <p className="font-semibold text-[15px] truncate">{player.name}</p>
                       <p className="text-[13px] text-muted truncate mt-0.5">{player.college}</p>
-
-                      {isBigShot && (
-                        <div className="mt-2">
-                          <span className="inline-flex items-center px-2 py-0.5 rounded-[4px] text-[11px] font-bold uppercase tracking-wider bg-accent/20 text-accent border border-accent/40">
-                            ★ Big Shot
-                          </span>
-                        </div>
-                      )}
                     </button>
                   );
                 })
@@ -225,80 +190,9 @@ export default function NewSession() {
             </div>
           </section>
 
-          {/* Section 2: Assign Big Shot */}
-          <section>
-            <SectionHeader title="2. Assign Big Shot Role" />
-            <Card className="bg-panel border-border-subtle">
-              <p className="text-[14px] text-secondary mb-4 leading-relaxed">
-                Choose which of the 6 participants will hold the <span className="text-accent font-semibold">Big Shot</span> role for this session. The Big Shot guesses an opponent who answered incorrectly after each round to earn life transfers.
-              </p>
 
-              {selectedPlayers.length === 0 ? (
-                <p className="text-[13px] text-muted italic">
-                  Select participants above first to assign the Big Shot role.
-                </p>
-              ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3" role="radiogroup" aria-label="Assign Big Shot">
-                  {selectedPlayers.map((player) => {
-                    const isSelected = bigShotId === player.id;
-                    return (
-                      <label
-                        key={player.id}
-                        className={`flex items-center gap-3 p-3 rounded-[10px] border cursor-pointer transition-colors duration-140 ${
-                          isSelected
-                            ? 'bg-selected border-accent text-primary'
-                            : 'bg-raised border-border-control hover:bg-hover'
-                        }`}
-                      >
-                        <input
-                          type="radio"
-                          name="bigShotAssignment"
-                          value={player.id}
-                          checked={isSelected}
-                          onChange={() => setBigShotId(player.id)}
-                          className="w-4 h-4 text-accent border-border-control focus:ring-focus accent-[var(--accent)]"
-                        />
-                        <div className="min-w-0 flex-1">
-                          <p className="font-semibold text-[14px] truncate">{player.name}</p>
-                          <span className="font-mono text-[12px] text-muted">{player.code}</span>
-                        </div>
-                      </label>
-                    );
-                  })}
-                </div>
-              )}
-            </Card>
-          </section>
 
-          {/* Section 3: Question Set Selection */}
-          <section>
-            <SectionHeader title="3. Select Published Question Set" />
-            <Card className="bg-panel border-border-subtle">
-              <label htmlFor="question-set-select" className="block text-[14px] font-semibold text-primary mb-2">
-                Question Set (5 Questions)
-              </label>
-              <select
-                id="question-set-select"
-                value={questionSetId}
-                onChange={(e) => setQuestionSetId(e.target.value)}
-                className="w-full min-h-[48px] px-3 py-2 bg-raised text-primary text-[15px] border border-border-control rounded-[10px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
-              >
-                {questionSets.map((qs) => (
-                  <option key={qs.id} value={qs.id} className="bg-panel text-primary py-1">
-                    {qs.name} — {qs.version}
-                  </option>
-                ))}
-              </select>
 
-              {selectedQuestionSet && (
-                <div className="mt-3 flex items-center gap-4 text-[13px] text-muted">
-                  <span>Questions: <strong className="text-secondary">{selectedQuestionSet.questionCount}</strong></span>
-                  <span>Time limit: <strong className="text-secondary">{selectedQuestionSet.durationPerQ} / question</strong></span>
-                  <span>Status: <strong className="text-success">Ready</strong></span>
-                </div>
-              )}
-            </Card>
-          </section>
         </div>
 
         {/* ── Right Summary Panel (1/3 width) ──────────────────────── */}
@@ -318,30 +212,22 @@ export default function NewSession() {
                   <span className="font-display font-bold text-[18px] text-primary">
                     {selectedPlayerIds.length} / 6 Seats
                   </span>
-                  <span className={selectedPlayerIds.length === 6 ? 'text-success font-semibold text-[13px]' : 'text-warning text-[13px]'}>
-                    {selectedPlayerIds.length === 6 ? '✓ Complete' : 'Incomplete'}
+                  <span className={selectedPlayerIds.length >= 4 && selectedPlayerIds.length <= 6 ? 'text-success font-semibold text-[13px]' : 'text-warning text-[13px]'}>
+                    {selectedPlayerIds.length >= 4 && selectedPlayerIds.length <= 6 ? '✓ Ready' : 'Incomplete'}
                   </span>
                 </div>
               </div>
 
-              <div>
-                <span className="text-[12px] font-semibold uppercase tracking-wider text-muted block mb-1">
-                  Big Shot
-                </span>
-                <p className="font-semibold text-primary truncate">
-                  {bigShotId
-                    ? selectedPlayers.find((p) => p.id === bigShotId)?.name
-                    : <span className="text-muted font-normal italic">None selected</span>}
-                </p>
-              </div>
+
 
               <div>
                 <span className="text-[12px] font-semibold uppercase tracking-wider text-muted block mb-1">
                   Question Set
                 </span>
-                <p className="font-semibold text-primary truncate">
-                  {selectedQuestionSet?.name || <span className="text-muted font-normal italic">None</span>}
+                <p className="font-semibold text-accent truncate">
+                  Randomized Auto Set
                 </p>
+                <p className="text-[11px] text-muted">7 random questions will be drawn from the database pool for this round.</p>
               </div>
 
               <div className="pt-3 border-t border-border-subtle">
@@ -349,9 +235,10 @@ export default function NewSession() {
                   Game Rules (Frozen)
                 </span>
                 <ul className="text-[13px] text-secondary space-y-1">
-                  <li>• 5 logical rounds</li>
-                  <li>• 5 starting lives / player (30 total)</li>
+                  <li>• 7 logical rounds</li>
+                  <li>• 5 starting lives / player</li>
                   <li>• 30s deadline per question</li>
+                  <li>• Dynamic Big Shot</li>
                   <li>• Lives transfer on correct read</li>
                 </ul>
               </div>
@@ -404,7 +291,7 @@ export default function NewSession() {
         {createdRoom && (
           <div className="space-y-4">
             <p className="text-secondary text-[14px]">
-              Room code generated and seats reserved for 6 participants. Distribute code and claim secrets to players.
+              Room code generated and seats reserved for {createdRoom.playerCount} participants. Distribute code and claim secrets to players.
             </p>
 
             <div className="p-4 rounded-[12px] bg-raised border border-border-control text-center">
@@ -420,10 +307,6 @@ export default function NewSession() {
               <div className="flex justify-between">
                 <span className="text-muted">Seats:</span>
                 <span className="font-semibold text-primary">{createdRoom.playerCount} Players</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-muted">Big Shot:</span>
-                <span className="font-semibold text-accent">{createdRoom.bigShotName}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-muted">Questions:</span>
@@ -457,7 +340,6 @@ export default function NewSession() {
                 onClick={() => {
                   setCreatedRoom(null);
                   setSelectedPlayerIds([]);
-                  setBigShotId('');
                 }}
                 className="w-full text-secondary"
               >

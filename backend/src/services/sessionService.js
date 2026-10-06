@@ -10,15 +10,11 @@ import { logger } from '../utils/logger.js';
 
 export class SessionService {
   /**
-   * Creates a new game session with 6 seats and locks participants atomically.
+   * Creates a new game session with dynamic seats and locks participants atomically.
    */
-  static async createSession({ participantIds, bigShotParticipantId, questionSetVersionId, eventId, actorId = 'HOST' }) {
-    if (!participantIds || participantIds.length !== GAME_RULES.TOTAL_PLAYERS) {
-      throw AppError.invalidInput(`Must provide exactly ${GAME_RULES.TOTAL_PLAYERS} participants`);
-    }
-
-    if (!participantIds.includes(bigShotParticipantId)) {
-      throw AppError.invalidInput('Big Shot must be one of the six assigned participants');
+  static async createSession({ participantIds, eventId, actorId = 'HOST' }) {
+    if (!participantIds || participantIds.length < GAME_RULES.MIN_PLAYERS || participantIds.length > GAME_RULES.MAX_PLAYERS) {
+      throw AppError.invalidInput(`Must provide between ${GAME_RULES.MIN_PLAYERS} and ${GAME_RULES.MAX_PLAYERS} participants`);
     }
 
     let event = null;
@@ -32,16 +28,15 @@ export class SessionService {
       throw AppError.notFound('Active event not found');
     }
 
-    // Freeze question set
-    const questionSnapshot = await QuestionService.getFrozenQuestionSnapshot(questionSetVersionId);
+    // Randomly select and freeze questions
+    const questionSnapshot = await QuestionService.getRandomFrozenQuestionSnapshot();
 
     // Freeze rule snapshot
     const ruleSnapshot = {
       rulesVersion: GAME_RULES.RULES_VERSION,
-      totalPlayers: GAME_RULES.TOTAL_PLAYERS,
+      totalPlayers: participantIds.length,
       totalRounds: GAME_RULES.TOTAL_ROUNDS,
       startingLivesPerPlayer: GAME_RULES.STARTING_LIVES_PER_PLAYER,
-      totalStartingLives: GAME_RULES.TOTAL_STARTING_LIVES,
       answerDurationMs: GAME_RULES.DEFAULT_ANSWER_DURATION_MS,
       guessDurationMs: GAME_RULES.DEFAULT_GUESS_DURATION_MS
     };
@@ -60,20 +55,20 @@ export class SessionService {
       throw AppError.transactionFailure('Failed to generate unique room code');
     }
 
-    // Generate claim secrets for all 6 seats
+    // Generate claim secrets for all seats
     const seatSecrets = participantIds.map(pId => ({
       participantId: pId,
       rawSecret: generateSecureToken(16) // 128-bit secret
     }));
 
     return await withTransaction(async (mongoSession) => {
-      // 1. Fetch & lock all 6 participants
+      // 1. Fetch & lock all participants
       const participants = await Participant.find({
         _id: { $in: participantIds },
         eventId: event._id
       }).session(mongoSession);
 
-      if (participants.length !== GAME_RULES.TOTAL_PLAYERS) {
+      if (participants.length !== participantIds.length) {
         throw AppError.invalidInput('One or more participant IDs were not found for this event');
       }
 
@@ -105,7 +100,7 @@ export class SessionService {
         paused: false,
         stateVersion: 1,
         currentRoundNumber: 0,
-        bigShotParticipantId: new mongoose.Types.ObjectId(bigShotParticipantId),
+        bigShotParticipantId: null,
         ruleSnapshot,
         questionSnapshot,
         seats,
@@ -143,15 +138,13 @@ export class SessionService {
         timestamp: new Date(),
         metadata: {
           publicCode,
-          bigShotParticipantId,
           participantCodes: seats.map(s => s.participantCode)
         }
       }], { session: mongoSession });
 
       logger.info('GameSession created successfully', {
         sessionId: sessionDoc._id,
-        roomCode: publicCode,
-        bigShotId: bigShotParticipantId
+        roomCode: publicCode
       });
 
       return {
@@ -163,7 +156,7 @@ export class SessionService {
             participantCode: seat.participantCode,
             displayName: seat.displayNameSnapshot,
             claimSecret: s.rawSecret,
-            isBigShot: String(s.participantId) === String(bigShotParticipantId)
+            isBigShot: false
           };
         })
       };
@@ -283,12 +276,12 @@ export class SessionService {
         });
       }
 
-      // Check all 6 players exist
-      if (session.seats.length !== GAME_RULES.TOTAL_PLAYERS) {
-        throw AppError.invalidInput('Session does not have exactly 6 seats');
+      // Check all players exist
+      if (session.seats.length < GAME_RULES.MIN_PLAYERS || session.seats.length > GAME_RULES.MAX_PLAYERS) {
+        throw AppError.invalidInput('Session does not have correct number of seats');
       }
 
-      // Assign Round 1 question for the 6-player group
+      // Assign Round 1 question for the participant group
       const participantIds = session.seats.map(s => String(s.participantId));
       const round1Question = await QuestionAssignmentService.assignQuestionForGroup({
         groupId: String(session._id),

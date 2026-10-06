@@ -109,7 +109,7 @@ const gameSessionSchema = new Schema({
   stateVersion: { type: Number, default: 1 },
   currentRoundNumber: { type: Number, default: 0 },
   currentRoundAttemptId: { type: Schema.Types.ObjectId, ref: 'RoundAttempt', default: null },
-  bigShotParticipantId: { type: Schema.Types.ObjectId, ref: 'Participant', required: true },
+  bigShotParticipantId: { type: Schema.Types.ObjectId, ref: 'Participant' },
   ruleSnapshot: { type: Schema.Types.Mixed, required: true },
   questionSnapshot: { type: Schema.Types.Mixed, required: true }, // Frozen 5 main + reserves
   seats: [seatSchema],
@@ -160,7 +160,7 @@ responseSchema.index({ sessionId: 1, roundAttemptId: 1, participantId: 1 }, { un
 const guessSchema = new Schema({
   sessionId: { type: Schema.Types.ObjectId, ref: 'GameSession', required: true, index: true },
   roundAttemptId: { type: Schema.Types.ObjectId, ref: 'RoundAttempt', required: true, index: true },
-  bigShotParticipantId: { type: Schema.Types.ObjectId, ref: 'Participant', required: true },
+  bigShotParticipantId: { type: Schema.Types.ObjectId, ref: 'Participant' },
   targetParticipantId: { type: Schema.Types.ObjectId, ref: 'Participant', default: null },
   outcome: { type: String, required: true },
   lifeDeltas: { type: Schema.Types.Mixed, default: {} },

@@ -1,3 +1,4 @@
+import { generateUUID } from '../../utils/uuid.js';
 import { apiClient } from './client.js';
 
 /**
@@ -54,7 +55,7 @@ export async function setPlayerReady(sessionId, ready) {
 /**
  * Submit answer for the active round.
  */
-export async function submitPlayerAnswer(sessionId, { roundAttemptId, optionId, commandId = crypto.randomUUID() }) {
+export async function submitPlayerAnswer(sessionId, { roundAttemptId, optionId, commandId = generateUUID() }) {
   return apiClient(`/sessions/${sessionId}/answers`, {
     method: 'POST',
     body: {
@@ -68,7 +69,7 @@ export async function submitPlayerAnswer(sessionId, { roundAttemptId, optionId, 
 /**
  * Submit Big Shot guess targeting another player.
  */
-export async function submitBigShotGuess(sessionId, { roundAttemptId, targetParticipantId, commandId = crypto.randomUUID() }) {
+export async function submitBigShotGuess(sessionId, { roundAttemptId, targetParticipantId, commandId = generateUUID() }) {
   return apiClient(`/sessions/${sessionId}/guesses`, {
     method: 'POST',
     body: {

@@ -1,3 +1,4 @@
+import { generateUUID } from '../../utils/uuid.js';
 import { apiClient } from './client';
 
 // ── Admin API Entrypoints ───────────────────────────────────────────
@@ -38,9 +39,9 @@ export async function fetchOverviewData() {
         id: session._id || session.id,
         roomCode: session.publicCode || session.roomCode,
         round: session.currentRoundNumber || 0,
-        totalRounds: session.ruleSnapshot?.totalRounds || 5,
+        totalRounds: session.ruleSnapshot?.totalRounds || 7,
         submissions: session.submittedCount || 0,
-        totalSeats: session.seats?.length || 6,
+        totalSeats: session.seats?.length || 0,
         connectionWarning: false
       })),
       auditActions: auditList.map(audit => ({
@@ -120,7 +121,7 @@ export async function fetchPublishedQuestionSets() {
       id: qs._id || qs.id,
       name: qs.title || qs.name,
       version: `v${qs.version || 1} (Published)`,
-      questionCount: 5,
+      questionCount: 7,
       durationPerQ: '30s',
     }));
   }
@@ -173,7 +174,7 @@ export async function fetchCompletedSessions() {
 }
 
 /**
- * Fetch detailed 6-row results and scoring integrity summary for a specific session.
+ * Fetch detailed session results and scoring integrity summary for a specific session.
  */
 export async function fetchSessionResults(sessionId) {
   const data = await apiClient(`/admin/sessions/${sessionId}/results`);
@@ -208,7 +209,7 @@ export async function recordAwardResolution(sessionId, resolution) {
 
 /**
  * Administrator void results action.
- * Invalidates all 6 scored attempts for a session and releases eligibility.
+ * Invalidates all scored attempts for a session and releases eligibility.
  */
 export async function voidSessionResults(sessionId, reason) {
   try {
@@ -236,7 +237,7 @@ export async function fetchSessionById(id) {
 
 export async function startSession(id, payload = {}) {
   const body = {
-    commandId: payload.commandId || crypto.randomUUID(),
+    commandId: payload.commandId || generateUUID(),
     expectedVersion: payload.expectedVersion ?? 1,
     ...payload,
   };
@@ -245,7 +246,7 @@ export async function startSession(id, payload = {}) {
 
 export async function pauseSession(id, payload = {}) {
   const body = {
-    commandId: payload.commandId || crypto.randomUUID(),
+    commandId: payload.commandId || generateUUID(),
     expectedVersion: payload.expectedVersion ?? 1,
     reason: payload.reason || 'Host paused session',
     ...payload,
@@ -255,7 +256,7 @@ export async function pauseSession(id, payload = {}) {
 
 export async function resumeSession(id, payload = {}) {
   const body = {
-    commandId: payload.commandId || crypto.randomUUID(),
+    commandId: payload.commandId || generateUUID(),
     expectedVersion: payload.expectedVersion ?? 1,
     reason: payload.reason || 'Host resumed session',
     ...payload,
@@ -265,7 +266,7 @@ export async function resumeSession(id, payload = {}) {
 
 export async function nextRound(id, payload = {}) {
   const body = {
-    commandId: payload.commandId || crypto.randomUUID(),
+    commandId: payload.commandId || generateUUID(),
     expectedVersion: payload.expectedVersion ?? 1,
     ...payload,
   };
@@ -284,7 +285,7 @@ export async function cancelSession(id, payload = {}) {
   }
 
   const body = {
-    commandId: payload.commandId || crypto.randomUUID(),
+    commandId: payload.commandId || generateUUID(),
     expectedVersion: version,
     reason: payload.reason || 'Host cancelled session',
     confirm: true,
@@ -294,7 +295,7 @@ export async function cancelSession(id, payload = {}) {
 
 export async function proxyGuess(id, payload = {}) {
   const body = {
-    commandId: payload.commandId || crypto.randomUUID(),
+    commandId: payload.commandId || generateUUID(),
     expectedVersion: payload.expectedVersion ?? 1,
     roundAttemptId: payload.roundAttemptId,
     targetParticipantId: payload.targetParticipantId,
@@ -306,7 +307,7 @@ export async function proxyGuess(id, payload = {}) {
 
 export async function voidRound(id, payload = {}) {
   const body = {
-    commandId: payload.commandId || crypto.randomUUID(),
+    commandId: payload.commandId || generateUUID(),
     expectedVersion: payload.expectedVersion ?? 1,
     roundAttemptId: payload.roundAttemptId,
     reason: payload.reason || 'Host voided round due to technical disruption',
@@ -318,7 +319,7 @@ export async function voidRound(id, payload = {}) {
 
 export async function restartSession(id, payload = {}) {
   const body = {
-    commandId: payload.commandId || crypto.randomUUID(),
+    commandId: payload.commandId || generateUUID(),
     expectedVersion: payload.expectedVersion ?? 1,
     reason: payload.reason || 'Host requested session restart',
     confirm: true,

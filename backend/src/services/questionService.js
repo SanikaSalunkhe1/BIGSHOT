@@ -1,5 +1,5 @@
 import { QuestionVersion, QuestionSet, Event } from '../models/index.js';
-import { QUESTION_SET_STATUS } from '../config/constants.js';
+import { QUESTION_SET_STATUS, GAME_RULES } from '../config/constants.js';
 import { AppError } from '../errors/AppError.js';
 import { generateSecureToken } from '../utils/crypto.js';
 
@@ -143,8 +143,8 @@ export class QuestionService {
     if (status) set.status = status;
 
     if (fiveQuestionVersionIds) {
-      if (fiveQuestionVersionIds.length !== 5) {
-        throw AppError.invalidInput('Must specify exactly 5 primary questions');
+      if (fiveQuestionVersionIds.length !== GAME_RULES.TOTAL_ROUNDS) {
+        throw AppError.invalidInput(`Must specify exactly ${GAME_RULES.TOTAL_ROUNDS} primary questions`);
       }
       set.fiveQuestionVersionIds = fiveQuestionVersionIds;
     }
@@ -249,6 +249,59 @@ export class QuestionService {
     return {
       questionSetId: String(set._id),
       title: set.title,
+      primaryQuestions,
+      reserveQuestions,
+      usedReserveIds: []
+    };
+  }
+
+  /**
+   * Fetches a random frozen snapshot of questions from the database.
+   */
+  static async getRandomFrozenQuestionSnapshot() {
+    // Fetch all published questions
+    const allQuestions = await QuestionVersion.find({ status: 'PUBLISHED' });
+    
+    if (allQuestions.length < GAME_RULES.TOTAL_ROUNDS + 2) {
+      throw AppError.invalidInput(`Not enough published questions in the database. Need at least ${GAME_RULES.TOTAL_ROUNDS + 2}.`);
+    }
+
+    // Shuffle array
+    const shuffled = allQuestions.sort(() => 0.5 - Math.random());
+    
+    const primaryQuestionsData = shuffled.slice(0, GAME_RULES.TOTAL_ROUNDS);
+    const reserveQuestionsData = shuffled.slice(GAME_RULES.TOTAL_ROUNDS, GAME_RULES.TOTAL_ROUNDS + 2);
+
+    const primaryQuestions = primaryQuestionsData.map((q, idx) => ({
+      logicalRoundNumber: idx + 1,
+      questionVersionId: String(q._id),
+      questionId: q.questionId,
+      version: q.version,
+      questionType: q.questionType,
+      difficulty: q.difficulty,
+      topic: q.topic,
+      prompt: q.prompt,
+      options: q.options.map(o => ({ id: o.id, text: o.text })),
+      correctOptionId: q.correctOptionId,
+      explanation: q.explanation
+    }));
+
+    const reserveQuestions = reserveQuestionsData.map(q => ({
+      questionVersionId: String(q._id),
+      questionId: q.questionId,
+      version: q.version,
+      questionType: q.questionType,
+      difficulty: q.difficulty,
+      topic: q.topic,
+      prompt: q.prompt,
+      options: q.options.map(o => ({ id: o.id, text: o.text })),
+      correctOptionId: q.correctOptionId,
+      explanation: q.explanation
+    }));
+
+    return {
+      questionSetId: 'RANDOM-SET-' + generateSecureToken(4),
+      title: 'Randomized Auto Set',
       primaryQuestions,
       reserveQuestions,
       usedReserveIds: []

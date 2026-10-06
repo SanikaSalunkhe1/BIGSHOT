@@ -1,3 +1,4 @@
+import { generateUUID } from '../../utils/uuid.js';
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
@@ -87,7 +88,7 @@ export default function SessionControl() {
     setIsActionPending(true);
     try {
       await startSession(id, {
-        commandId: crypto.randomUUID(),
+        commandId: generateUUID(),
         expectedVersion: session.stateVersion
       });
       await loadSession();
@@ -102,7 +103,7 @@ export default function SessionControl() {
     setIsActionPending(true);
     try {
       await pauseSession(id, {
-        commandId: crypto.randomUUID(),
+        commandId: generateUUID(),
         expectedVersion: session.stateVersion,
         reason: 'Host emergency pause'
       });
@@ -118,7 +119,7 @@ export default function SessionControl() {
     setIsActionPending(true);
     try {
       await resumeSession(id, {
-        commandId: crypto.randomUUID(),
+        commandId: generateUUID(),
         expectedVersion: session.stateVersion,
         reason: 'Host resumed session'
       });
@@ -134,7 +135,7 @@ export default function SessionControl() {
     setIsActionPending(true);
     try {
       await nextRound(id, {
-        commandId: crypto.randomUUID(),
+        commandId: generateUUID(),
         expectedVersion: session.stateVersion
       });
       await loadSession();
@@ -155,7 +156,7 @@ export default function SessionControl() {
           return;
         }
         await proxyGuess(id, {
-          commandId: crypto.randomUUID(),
+          commandId: generateUUID(),
           expectedVersion: session.stateVersion,
           roundAttemptId: session.currentRoundAttemptId || session.roundAttemptId,
           targetParticipantId: proxyTargetId,
@@ -163,20 +164,20 @@ export default function SessionControl() {
         });
       } else if (dialogMode === 'VOID_ROUND') {
         await voidRound(id, {
-          commandId: crypto.randomUUID(),
+          commandId: generateUUID(),
           expectedVersion: session.stateVersion,
           roundAttemptId: session.currentRoundAttemptId || session.roundAttemptId,
           reason: dialogReason || 'Host voided round due to technical disruption'
         });
       } else if (dialogMode === 'RESTART') {
         await restartSession(id, {
-          commandId: crypto.randomUUID(),
+          commandId: generateUUID(),
           expectedVersion: session.stateVersion,
           reason: dialogReason || 'Host requested session restart'
         });
       } else if (dialogMode === 'CANCEL') {
         await cancelSession(id, {
-          commandId: crypto.randomUUID(),
+          commandId: generateUUID(),
           expectedVersion: session.stateVersion,
           reason: dialogReason || 'Host cancelled session'
         });
@@ -232,7 +233,7 @@ export default function SessionControl() {
               {session.phase === 'WAITING' && (
                 <div className="flex flex-col gap-3">
                   <div className="text-sm text-secondary">
-                    Wait for all 6 players to join and mark themselves as "Ready" before starting the match.
+                    Wait for all {session?.seats?.length || 'players'} players to join and mark themselves as "Ready" before starting the match.
                   </div>
                   <Button variant="primary" onClick={handleStart} disabled={isActionPending} className="w-full sm:w-auto">
                     Start Match
@@ -249,7 +250,7 @@ export default function SessionControl() {
                       Round {session.currentRoundNumber} in progress ({session.phase})
                     </div>
                     <div className="text-xs text-secondary">
-                      Answers submitted: {session.submittedCount || 0} / 6
+                      Answers submitted: {session.submittedCount || 0} / {session?.seats?.length || '?'}
                     </div>
                   </div>
 
@@ -279,7 +280,7 @@ export default function SessionControl() {
               )}
 
               {/* ROUND RESOLVED */}
-              {session.phase === 'ROUND_RESOLVED' && session.currentRoundNumber < (session.ruleSnapshot?.totalRounds || 5) && (
+              {session.phase === 'ROUND_RESULT' && session.currentRoundNumber < (session.ruleSnapshot?.totalRounds || 5) && (
                 <div className="flex flex-col gap-3">
                   <div className="text-sm text-secondary">
                     Round {session.currentRoundNumber} complete. When players are ready, advance to the next round.
@@ -291,7 +292,7 @@ export default function SessionControl() {
               )}
 
               {/* ALL ROUNDS RESOLVED */}
-              {session.phase === 'ROUND_RESOLVED' && session.currentRoundNumber >= (session.ruleSnapshot?.totalRounds || 5) && (
+              {session.phase === 'ROUND_RESULT' && session.currentRoundNumber >= (session.ruleSnapshot?.totalRounds || 5) && (
                 <div className="flex flex-col gap-3">
                   <div className="text-sm text-success font-semibold">
                     Tournament Completed! All 5 rounds have settled.
@@ -328,7 +329,7 @@ export default function SessionControl() {
         {/* Live Roster */}
         <div>
           <Card>
-            <SectionHeader title="Live Roster (6 Seats)" />
+            <SectionHeader title={`Live Roster (${session?.seats?.length || 0} Seats)`} />
             <div className="flex flex-col">
               {(session.seats || []).map((seat) => {
                 const isBigShot = seat.participantId === session.bigShotParticipantId;

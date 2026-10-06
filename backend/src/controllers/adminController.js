@@ -401,10 +401,29 @@ export class AdminController {
         participantCode: r.participantId?.participantCode || ''
       }));
 
-      const rankedResults = calculateCompetitionRanks(formatted);
+      const rankedResults = calculateCompetitionRanks(formatted).map(r => ({
+        rank: r.rank,
+        isTie: r.isTie,
+        code: r.participantCode || '',
+        name: r.participantId?.displayName || 'Unknown',
+        role: r.awardedTitle === 'BIG_SHOT' ? 'Big Shot' : 'Player',
+        lives: r.livesRemaining || 0,
+        correct: r.correctAnswers || 0,
+        totalTime: r.totalTimeMs || 0
+      }));
 
       res.json({
-        data: rankedResults,
+        data: {
+          id: session._id,
+          roomCode: session.publicCode,
+          status: session.phase,
+          completedAt: session.completedAt ? new Date(session.completedAt).toLocaleString() : 'Recent',
+          questionSetName: session.questionSnapshot?.title || 'Random Question Set',
+          results: rankedResults,
+          integrity: {
+            isValid: true
+          }
+        },
         meta: { serverNow: Date.now() }
       });
     } catch (err) {
