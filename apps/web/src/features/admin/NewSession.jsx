@@ -24,6 +24,8 @@ export default function NewSession() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   // Created room modal state
   const [createdRoom, setCreatedRoom] = useState(null);
+  // Search query state for waiting pool
+  const [searchQuery, setSearchQuery] = useState('');
 
   // Fetch waiting pool & question sets on mount
   useEffect(() => {
@@ -60,6 +62,12 @@ export default function NewSession() {
 
   // Get selected participant objects
   const selectedPlayers = waitingPool.filter((p) => selectedPlayerIds.includes(p.id));
+
+  // Filter waiting pool by search query
+  const filteredPool = waitingPool.filter(p =>
+    p.code.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    p.name.toLowerCase().includes(searchQuery.toLowerCase())
+  );
 
   // Unresolved blockers
   const blockers = [];
@@ -131,6 +139,16 @@ export default function NewSession() {
               }
             />
 
+            <div className="mb-4">
+              <input
+                type="text"
+                placeholder="Search by ID (e.g. P003) or Name..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full min-h-[44px] px-4 py-2 bg-raised text-primary text-[15px] border border-border-control rounded-[10px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus placeholder:text-muted"
+              />
+            </div>
+
             {selectionWarning && (
               <div className="mb-4 p-[12px_16px] rounded-[10px] text-[14px] bg-warning/10 text-warning border border-warning/30 flex items-center gap-2">
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -148,8 +166,12 @@ export default function NewSession() {
                   <p className="text-secondary mb-2">No participants available in the waiting pool.</p>
                   <p className="text-sm text-muted">All registered participants are currently in an active session.</p>
                 </div>
+              ) : filteredPool.length === 0 ? (
+                <div className="col-span-full p-8 rounded-[12px] bg-raised border border-border-control text-center">
+                  <p className="text-secondary">No participants found matching "{searchQuery}".</p>
+                </div>
               ) : (
-                waitingPool.map((player) => {
+                filteredPool.map((player) => {
                   const isSelected = selectedPlayerIds.includes(player.id);
 
                   return (

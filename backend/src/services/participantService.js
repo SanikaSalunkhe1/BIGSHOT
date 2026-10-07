@@ -83,7 +83,6 @@ export class ParticipantService {
 
     if (waitingOnly) {
       filter.activeSessionId = null;
-      filter.completedScoredSessionId = null;
     }
 
     if (query) {

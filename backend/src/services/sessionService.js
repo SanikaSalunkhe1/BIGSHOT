@@ -77,9 +77,6 @@ export class SessionService {
         if (p.activeSessionId) {
           throw AppError.seatUnavailable(`Participant ${p.participantCode} is already in active session ${p.activeSessionId}`);
         }
-        if (p.completedScoredSessionId) {
-          throw AppError.seatUnavailable(`Participant ${p.participantCode} already completed a scored session for this event`);
-        }
       }
 
       const seats = participants.map(p => ({

@@ -10,6 +10,7 @@ export async function fetchLeaderboard(slug = 'technitude-2026') {
     if (data?.rows && Array.isArray(data.rows)) {
       return {
         rows: data.rows.map((row) => ({
+          id: row.resultId || Math.random().toString(),
           rank: row.rank,
           isTie: row.isTie || false,
           code: row.participantCode || row.code,

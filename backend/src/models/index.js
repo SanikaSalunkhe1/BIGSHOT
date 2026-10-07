@@ -185,10 +185,6 @@ const resultSchema = new Schema({
 }, { timestamps: true });
 
 resultSchema.index({ sessionId: 1, participantId: 1 }, { unique: true });
-resultSchema.index(
-  { eventId: 1, participantId: 1 },
-  { unique: true, partialFilterExpression: { valid: true } }
-);
 resultSchema.index({ eventId: 1, valid: 1, finalLives: -1, correctCount: -1, totalTimeMs: 1 });
 
 // 12. CommandReceipt

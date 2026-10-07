@@ -309,7 +309,7 @@ export default function Leaderboard() {
                   const isTopThree = row.rank <= 3;
                   return (
                     <tr
-                      key={row.code}
+                      key={row.id}
                       className="min-h-[60px] border-b border-border-subtle last:border-b-0 hover:bg-hover transition-colors duration-140"
                     >
                       {/* Rank Column */}

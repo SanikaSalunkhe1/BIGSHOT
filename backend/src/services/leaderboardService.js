@@ -1,5 +1,5 @@
 import { Result, Event, Participant } from '../models/index.js';
-import { calculateCompetitionRanks } from '../game/engine.js';
+import { calculateCompetitionRanks, compareMetrics } from '../game/engine.js';
 import { generateLeaderboardCsv } from '../utils/csv.js';
 import { AppError } from '../errors/AppError.js';
 

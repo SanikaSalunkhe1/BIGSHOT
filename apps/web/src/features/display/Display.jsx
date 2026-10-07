@@ -128,7 +128,7 @@ export default function Display() {
                 </tr>
               ) : (
                 paginatedRows.map((row) => (
-                  <tr key={row.code || row.rank} className="transition-colors hover:bg-canvas/40">
+                  <tr key={row.id || row.rank} className="transition-colors hover:bg-canvas/40">
                     <td className="py-4 px-6 font-mono font-black text-accent text-xl">
                       #{row.rank}
                     </td>
