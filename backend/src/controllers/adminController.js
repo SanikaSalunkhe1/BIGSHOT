@@ -407,9 +407,11 @@ export class AdminController {
         code: r.participantCode || '',
         name: r.participantId?.displayName || 'Unknown',
         role: r.awardedTitle === 'BIG_SHOT' ? 'Big Shot' : 'Player',
-        lives: r.livesRemaining || 0,
-        correct: r.correctAnswers || 0,
-        totalTime: r.totalTimeMs || 0
+        finalLives: r.finalLives ?? 0,
+        correctCount: r.correctCount ?? 0,
+        totalTimeMs: r.totalTimeMs ?? 0,
+        totalRounds: session.ruleSnapshot?.totalRounds || 7,
+        status: 'Valid'
       }));
 
       res.json({

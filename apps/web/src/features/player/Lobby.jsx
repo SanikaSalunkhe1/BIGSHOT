@@ -424,9 +424,9 @@ export default function Lobby() {
             onClick={handleToggleReady} 
             disabled={isSubmitting}
             variant={me?.ready ? 'secondary' : 'default'}
-            className="w-full sm:w-auto"
+            className="w-full sm:w-auto h-14 text-lg font-bold shadow-lg"
           >
-            {me?.ready ? 'Cancel Ready' : 'Mark Ready (I am Seated)'}
+            {me?.ready ? 'Cancel (Not ready)' : 'I am ready and seated'}
           </Button>
         </div>
       </div>
